@@ -557,10 +557,10 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
         <input id="titleInput" maxlength="80" placeholder="新对话标题（可选，仅后台开新对话时使用）" aria-label="新对话标题">
       </div>
       <div class="field">
-        <textarea id="promptInput" rows="3" placeholder="输入你想用选中模型直接发送的任务（留空并开启自动握手即可一键切模型）..." aria-label="任务提示词"></textarea>
+        <textarea id="promptInput" rows="3" placeholder="强烈建议直接在此输入首条任务，点击下方按钮即可严格按所选元素模型执行本轮任务（不受主输入框左下角下拉框影响）..." aria-label="任务提示词"></textarea>
         <label class="toggle-row" id="autoHandshakeRow" for="autoHandshakeToggle">
           <input id="autoHandshakeToggle" type="checkbox" checked>
-          <span>空提示词时自动发送极短握手以锁定目标模型</span>
+          <span>空提示词时自动附带极短握手以所选模型跑首轮（注：不会改写桌面端左下角下拉框）</span>
         </label>
         <div class="hint-box" id="actionHint">正在检测 Sidecar 能力...</div>
       </div>
@@ -1617,7 +1617,7 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
 
     byId('switchSendLabel').textContent = hasPrompt
       ? `🔄 切当前对话到 ${info.sym} 并发送任务`
-      : `🔄 一键切换当前对话到 ${info.sym}（握手）`;
+      : `🔄 用 ${info.sym} 发送握手消息`;
     byId('switchSendSub').textContent = exactId;
     const targetWs = getTargetWorkspaceForNewConv();
     const wsShort = targetWs ? (targetWs.isOutside ? '独立对话' : targetWs.name) : '';
@@ -1633,9 +1633,9 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     } else if (needPrompt) {
       hint.textContent = '⚠️ 取消自动握手后需先填写要发送的任务内容。';
     } else if (!hasPrompt && autoHs) {
-      hint.textContent = `精确模型 ID：${exactId}。点击主按钮会以 --as-user 发送极短握手「${SWITCH_HANDSHAKE}」，直接将当前对话切换到该模型。`;
+      hint.textContent = `精确模型 ID：${exactId}。空内容将发送极短握手以该模型跑本轮；提示：官方接口无法同步修改桌面端主输入框左下角下拉框，如需真正用 ${info.sym} 干活，推荐直接把任务写在上方输入框里发送。`;
     } else {
-      hint.textContent = `精确模型 ID：${exactId}。将直接以该模型在目标对话发送你的消息（后续轮次保持该模型）。`;
+      hint.textContent = `精确模型 ID：${exactId}。本轮任务将直接按该模型执行（不受左下角下拉框影响）；若后续改回主输入框手动续聊，请留意左下角下拉框选中的模型。`;
     }
   }
 
@@ -1858,11 +1858,11 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
         }),
       });
       burstParticles(info.isEasterEgg ? '🍌' : '⚡', 14, byId('switchSendBtn'));
-      const note = res.usedHandshake ? '（极短握手已发出）' : '';
+      const note = res.usedHandshake ? '（仅本轮握手按该模型执行；主输入框手动续聊时请确认左下角下拉框）' : '（本轮已按所选模型执行）';
       showBanner(
         info.isEasterEgg
           ? '🍌 已在当前对话直接派发 Nano Banana 生图任务！'
-          : `✅ 已切换当前对话至 ${res.modelUsed} 并发送消息${note}！`,
+          : `✅ 已使用 ${res.modelUsed} 向目标对话发送消息${note}`,
         'ok'
       );
       if (byId('promptInput').value.trim()) byId('promptInput').value = '';
@@ -1896,7 +1896,7 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
         }),
       });
       burstParticles('🚀', 14, byId('newConvBtn'));
-      const hs = res.usedHandshake ? '（已自动附带极短握手锁定模型）' : '';
+      const hs = res.usedHandshake ? '（首轮握手已按该模型执行；点进后若在主输入框手动续聊，请同步留意左下角模型下拉框）' : '（首轮任务已直接按所选模型执行）';
       const wsInfo = res.workspaceName ? `，工作区：${res.workspaceName}` : '';
       showBanner(`🎉 已在后台静默创建新对话「${res.title}」（模型：${res.modelUsed}${wsInfo}，ID：${res.conversationId}）${hs}`, 'ok');
       await loadState(false);
