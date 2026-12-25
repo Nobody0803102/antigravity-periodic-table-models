@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "periodic-table": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/start.mjs"
+      ],
+      "env": {
+        "PERIODIC_TABLE_DATA_DIR": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

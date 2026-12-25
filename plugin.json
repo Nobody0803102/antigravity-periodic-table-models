@@ -1,0 +1,13 @@
+{
+  "name": "periodic-table-models",
+  "displayName": "元素周期表模型选择器",
+  "version": "1.3.0",
+  "description": "复刻 Google AI Studio 元素周期表风格的统一模型选择器：左侧全局全屏速查入口（高亮指引使用 Sidecar 直切对话）+ 右侧辅助边栏 Sidecar 全能直切面板（118 号元素矩阵、已下架归档备注与防误建对话拦截、实时剩余额度监控、工作区分类对话选择、当前对话直切模型、后台静默开新对话、派发指定模型子代理与 19 K Nano Banana 彩蛋）。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开元素周期表模型选择器",
+    "从元素周期表里推荐一个适合深度重构代码的模型",
+    "看看 19 K Nano Banana 彩蛋格能干什么"
+  ],
+  "repository": "https://github.com/Nobody0803102/antigravity-periodic-table-models"
+}

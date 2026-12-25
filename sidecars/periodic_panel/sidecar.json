@@ -1,0 +1,23 @@
+{
+  "command": "python",
+  "args": [
+    "-B",
+    "-X",
+    "utf8",
+    "sidecar_server.py"
+  ],
+  "description": "复刻 Google AI Studio 元素周期表风格的统一模型选择器：118 号元素矩阵、智能推荐、实时剩余额度监控、工作区分类对话、当前对话直切模型续聊、后台静默开新对话、派发指定模型子代理与 19 K Nano Banana 彩蛋。",
+  "display_name": "元素周期表模型选择器",
+  "has_web_ui": true,
+  "restart_policy": "always",
+  "ui_config": {
+    "display_name": "⚗️ 元素周期表模型选择器",
+    "views": [
+      {
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "path": "/ui.html",
+        "title": "⚗️ 元素周期表模型选择器"
+      }
+    ]
+  }
+}
