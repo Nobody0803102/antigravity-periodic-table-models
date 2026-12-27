@@ -1,7 +1,7 @@
 {
   "name": "periodic-table-models",
   "displayName": "元素周期表模型选择器",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "复刻 Google AI Studio 元素周期表风格的统一模型选择器：左侧全局全屏速查入口（高亮指引使用 Sidecar 直切对话）+ 右侧辅助边栏 Sidecar 全能直切面板（118 号元素矩阵、元素专属点击音效、已下架归档备注与防误建对话拦截、实时剩余额度监控、工作区分类对话选择、当前对话直切模型、后台静默开新对话、派发指定模型子代理与 19 K Nano Banana 彩蛋）。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

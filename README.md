@@ -14,6 +14,7 @@
 ## 核心亮点
 
 - **完整 118 号元素周期表**：自适应等比缩放完整显示 18 列 + 一键切换 `1:1滚动`，含可折叠镧系（57–71）与锕系（89–103），以及紧凑点亮矩阵视图；
+- **118 号元素正规化学简介**：每个元素详情卡（含点亮化学元素与未解锁元素格）均附带简短正规的中文化学元素简介（与现有模型说明分行显示）；周期表中央展示框（`.spotlight`）底部同步呈现精简版简介（悬停可查看完整版）；
 - **Sidecar 直切高亮指引**：左侧全局全屏页的目标对话切换区高亮提示使用右侧 Sidecar 面板直接切换对话（附快捷键提示与一键复制呼出指令）；
 - **实时剩余额度板块**（双入口同步展示）：由右侧 Sidecar 直连本地 `GetUserStatus` 并同步纯展示快照（无任何凭证）至本插件数据目录，两侧均显示账号套餐、Gemini 元素共享池 / 合作模型池剩余百分比进度条、重置倒计时与 15 秒自动刷新（并同步在详情卡显示当前元素余量）；
 - **已下架模型归档备注与硬拦截**：`18 Ar`（Gemini 4 Argon，2026-12-15 停服）显式标注「已下架」角标与详细停服备注，并提供一键改选替代模型（`6 C` / `10 Ne`），前后端双重禁止使用已下架模型开启新对话、切换模型或派发子代理；
@@ -67,7 +68,7 @@
 
 ### 方式一：下载 Release 安装包（推荐）
 
-1. 前往 [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest) 下载 `periodic-table-models-v1.4.0.zip`；
+1. 前往 [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest) 下载 `periodic-table-models-v1.4.1.zip`；
 2. 将压缩包解压到 Antigravity 全局插件目录（解压后应为 `<插件目录>/periodic-table-models/plugin.json`）：
    - **Windows**：`%USERPROFILE%\.gemini\config\plugins\`
    - **macOS / Linux**：`~/.gemini/config/plugins/`

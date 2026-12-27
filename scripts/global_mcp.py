@@ -323,7 +323,7 @@ def dispatch(req: dict[str, Any]) -> dict[str, Any]:
         return {
             "protocolVersion": proto,
             "capabilities": {"tools": {}, "resources": {}},
-            "serverInfo": {"name": "periodic-table-models", "version": "1.4.0"},
+            "serverInfo": {"name": "periodic-table-models", "version": "1.4.1"},
         }
     if method == "ping":
         return {}

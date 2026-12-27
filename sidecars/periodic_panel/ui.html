@@ -239,6 +239,19 @@ html[data-theme="light"] .el .dep-dot { background: rgba(244, 63, 94, 0.14); bor
 .spot-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spot-tag { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spot-meta { display: flex; flex-wrap: nowrap; gap: 6px; font-size: 9.5px; color: var(--text-dim); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-chem {
+  font-size: 9.5px;
+  line-height: 1.38;
+  color: var(--text-muted);
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  opacity: 0.92;
+}
 .orch-col { display: flex; flex-direction: column; gap: 4px; justify-content: center; min-width: 0; }
 .orch-label { font-size: 9px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-dim); }
 .orch-card {
@@ -298,6 +311,17 @@ html[data-theme="light"] .el .dep-dot { background: rgba(244, 63, 94, 0.14); bor
 .fav-btn.active { color: #facc15; border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.12); }
 .ih-tagline { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 .ih-summary { font-size: 12px; color: var(--text); opacity: 0.92; margin: 0; }
+.ih-chem {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: -4px 0 0 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border-left: 2.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
+}
+.ih-chem strong { color: var(--text); font-weight: 700; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .stat-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; }
@@ -635,11 +659,143 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     },
   };
 
+  const CLIENT_CHEM_FALLBACK = {
+    1: "非金属，宇宙中丰度最高、质量最轻的化学元素，常温常压下为无色易燃气体，广泛用于合成氨与清洁氢能。",
+    2: "惰性气体，沸点最低且极难液化，化学性质极稳定，常用于低温超导冷却、核磁共振成像与保护气体。",
+    3: "碱金属，密度最小的固态金属，电化学活性高，广泛用于锂离子电池、航空轻合金及精神科药物。",
+    4: "碱土金属，质轻且刚度极高、熔点较高，用于航空航天结构件、X 射线窗口材料及铍铜弹性合金。",
+    5: "类金属，常温下呈半导体性质，能吸收中子，常用于耐热硼硅玻璃、核反应堆控制棒与高强纤维。",
+    6: "非金属，构成所有有机分子与生命体的骨架元素，具有金刚石、石墨、石墨烯等多种同素异形体。",
+    7: "非金属，约占地球大气体积的 78%，化学性质较稳定，是蛋白质与核酸的重要组成元素，广泛用于化肥与液氮制冷。",
+    8: "非金属，地壳中丰度最高的元素，约占大气体积的 21%，支持燃烧与需氧呼吸，广泛用于冶金与医疗。",
+    9: "卤素，电负性最强、化学性质最活泼的非金属元素，用于氟化物牙膏、聚四氟乙烯及制冷剂制备。",
+    10: "惰性气体，化学性质极不活泼，低压放电时发出醒目的橙红色辉光，常用于霓虹灯、高压指示器与低温制冷。",
+    11: "碱金属，银白色质软轻金属，与水剧烈反应，是人体电解质与神经传导必需元素，也用于高压钠灯。",
+    12: "碱土金属，质量轻且比强度高，是叶绿素的核心元素，广泛用于航空汽车轻合金及烟火照明。",
+    13: "贫金属，地壳中含量最多的金属元素，质轻耐蚀且导电导热优良，广泛用于航空航天、建筑与包装。",
+    14: "类金属，地壳中丰度第二高的元素，具备优异半导体特性，是集成电路芯片、光伏电池与玻璃的核心原料。",
+    15: "非金属，存在白磷、红磷等同素异形体，是 DNA、ATP 与骨骼的关键组分，广泛用于化肥与阻燃材料。",
+    16: "非金属，常温下为淡黄色脆性固体，是多种氨基酸与维生素的成分，广泛用于硫酸制造与橡胶硫化。",
+    17: "卤素，常温下为黄绿色刺激性有毒气体，氧化性强，常用于饮用水消毒、聚氯乙烯塑料及化工合成。",
+    18: "惰性气体，地球大气中含量第三高的气体（约 0.93%），化学性质稳定，广泛用于焊接保护气与半导体制造。",
+    19: "碱金属，银白色质软轻金属，化学性质极活泼，是动植物维持细胞渗透压与神经信号传导必需的常量元素。",
+    20: "碱土金属，银白色金属，是骨骼、牙齿与碳酸岩的重要组成元素，广泛应用于建筑材料与生物调节。",
+    21: "过渡金属，密度小、熔点高，常作为稀土级合金添加剂用于航空航天铝钪合金与高强度金属卤化物灯。",
+    22: "过渡金属，比强度极高、耐高温且抗腐蚀、生物相容性好，广泛用于航空发动机、航天器及人工植入体。",
+    23: "过渡金属，坚硬且具延展性，主要作为合金元素提升钢材强度与韧性，也用作硫酸工业催化剂。",
+    24: "过渡金属，光泽亮丽、极耐腐蚀，是不锈钢与电镀层的核心元素，其化合物多具鲜艳色彩。",
+    25: "过渡金属，银灰色硬脆金属，是炼钢脱氧脱硫与高强耐磨钢的关键元素，也广泛用于干电池正极。",
+    26: "过渡金属，人类应用最广泛的结构金属，具有铁磁性，也是血液血红蛋白与工业钢铁体系的核心元素。",
+    27: "过渡金属，具铁磁性与耐高温特性，广泛用于锂电池正极材料、高温超合金、永磁体及维生素 B12。",
+    28: "过渡金属，耐腐蚀且延展性好，广泛用于不锈钢、高温合金、电池电极及加氢催化反应。",
+    29: "过渡金属，导电导热性仅次于银，是最早被人类利用的金属之一，广泛用于电线电缆、电子与建筑。",
+    30: "过渡金属，常温下较脆、抗大气腐蚀良好，广泛用于钢铁镀锌防腐、黄铜合金及人体必需微量元素。",
+    31: "贫金属，熔点仅约 29.8°C，手温即可熔化，是氮化镓、砷化镓等第三代半导体与 LED 的关键材料。",
+    32: "类金属，灰白色硬脆半导体元素，早期晶体管的原料，现广泛用于光纤通信、红外光学与高速芯片。",
+    33: "类金属，存在灰砷与黄砷等同素异形体，单质及部分化合物有毒，但砷化镓是重要的高速光电半导体材料。",
+    34: "非金属，具光电导特性且为人体必需微量元素，广泛用于光伏电池、玻璃脱色与电子器件制造。",
+    35: "卤素，常温下为唯一呈液态的非金属单质，呈深红棕色且具挥发性，常用于阻燃剂、医药与水处理。",
+    36: "惰性气体，无色无味、化学惰性极高，在高压放电时发白光，用于高速闪光灯、节能窗填充气与激光器。",
+    37: "碱金属，质地极软、化学性质极为活泼，遇水剧烈反应，主要用于原子钟、特种玻璃与光电倍增管。",
+    38: "碱土金属，化学性质较钙活泼，焰色反应呈鲜艳洋红色，广泛用于烟火、永磁铁氧体及医疗成像。",
+    39: "过渡金属（稀土），银白色金属，常用于红色荧光粉、钇铝石榴石激光晶体及高温超导材料。",
+    40: "过渡金属，极耐腐蚀且热中子吸收截面小，广泛用于核电站燃料包壳、耐火陶瓷与齿科材料。",
+    41: "过渡金属，熔点高、具低温超导性，广泛用于核磁共振超导磁体、火箭发动机喷管与微合金钢。",
+    42: "过渡金属，熔点高达 2623°C，高温强度优异，常用于特种合金钢、电子触点及生物固氮酶活性中心。",
+    43: "过渡金属，原子序数最小的纯人工放射性元素，其同位素 99mTc 广泛用于现代医学影像诊断。",
+    44: "过渡金属（铂系），硬脆且耐强酸腐蚀，广泛用于电接触材料、硬盘磁记录介质及高效有机合成催化剂。",
+    45: "过渡金属（铂系），反光率极高且极其稀有耐蚀，是汽车尾气三元催化器与高端镀层的关键元素。",
+    46: "过渡金属（铂系），吸氢能力极强、催化活性优异，广泛用于汽车催化转化器、电子元件与精密化工。",
+    47: "过渡金属，所有金属中导电、导热及反光率最高，广泛用于电子电路、光伏银浆、精密仪表与首饰。",
+    48: "过渡金属，银白色软金属，中子吸收能力强，常用于核反应堆控制棒与薄膜光伏，但其化合物有高毒性。",
+    49: "贫金属，银白色极软金属，弯折时会发出轻响，主要用于制造触控屏氧化铟锡透明导电薄膜。",
+    50: "贫金属，存在白锡与灰锡同素异形体，延展性好且耐蚀无毒，广泛用于马口铁镀层、电子焊料与青铜合金。",
+    51: "类金属，银白色硬脆金属，具有热缩冷胀特性，广泛用于阻燃协效剂、铅酸电池强化及红外探测器。",
+    52: "类金属，银白色半导体元素，稀少且具热电特性，广泛用于碲化镉薄膜太阳能电池与热电制冷器件。",
+    53: "卤素，常温下为紫黑色片状晶体、易升华，是合成甲状腺激素的必需微量元素，广泛用于消毒与影像造影。",
+    54: "惰性气体，密度较大，可形成少量氟化物，广泛用于汽车氙气大灯、航天器离子推进器与麻醉研究。",
+    55: "碱金属，金黄色极软金属，熔点仅 28.5°C，化学性质极为活泼，133Cs 的跃迁频率用于定义国际时间秒。",
+    56: "碱土金属，银白色软金属，重晶石主要成分，硫酸钡不透 X 射线且不溶于胃酸，广泛用于消化道钡餐造影。",
+    57: "镧系稀土金属，银白色质软金属，广泛用于高折射率光学玻璃、储氢合金与石油裂化催化剂。",
+    58: "镧系稀土金属，地壳中含量最高的稀土元素，广泛用于精密玻璃抛光粉、打火石及汽车尾气催化。",
+    59: "镧系稀土金属，与钕配合可制成高强耐温永磁体，其玻璃可有效滤除黄光，常用于焊工护目镜。",
+    60: "镧系稀土金属，用于制造磁力极强的钕铁硼永磁体，广泛支撑电动汽车驱动电机、风电与高端声学设备。",
+    61: "镧系稀土金属，镧系中唯一没有稳定同位素的放射性元素，微弱但长寿命，曾用于核电池与夜光涂料。",
+    62: "镧系稀土金属，与钴形成的钐钴磁铁具备极高居里温度与抗退磁能力，常用于高温航空与精密仪表。",
+    63: "镧系稀土金属，稀土中最活泼的金属之一，具有鲜明的红蓝荧光特性，常用于防伪油墨与荧光照明。",
+    64: "镧系稀土金属，具强顺磁性与极高中子吸收截面，广泛用于核磁共振造影剂及核反应堆应急控制。",
+    65: "镧系稀土金属，可显著提升钕铁硼磁铁的高温矫顽力，也用于绿色荧光粉与磁致伸缩智能材料。",
+    66: "镧系稀土金属，磁化强度极高，是新能源汽车高温永磁电机不可或缺的耐热强化稀土元素。",
+    67: "镧系稀土金属，具有自然界已知最高的磁矩，广泛用于核磁共振高场磁体极靴与医用固体激光器。",
+    68: "镧系稀土金属，氧化铒呈柔和粉红色，广泛用于长距离光纤通信放大器、医用激光器与玻璃着色。",
+    69: "镧系稀土金属，除放射性钷外地壳丰度最低的稀土元素，主要用于便携式 X 射线源与特种激光。",
+    70: "镧系稀土金属，化学性质较稳定，广泛用于高功率光纤激光器、超高精度光晶格原子钟与应力传感器。",
+    71: "镧系稀土金属，原子半径最小、密度与硬度最高的镧系元素，主要用于正电子发射断层扫描探测器晶体。",
+    72: "过渡金属，性质与锆相似但热中子吸收截面极高，广泛用于核潜艇反应堆控制棒及先进芯片高介电栅极。",
+    73: "过渡金属，极其耐酸腐蚀且生物相容性极佳，广泛用于微型高压电容器、航空超合金及手术植入物。",
+    74: "过渡金属，纯金属中熔点最高（3422°C）、密度极大，广泛用于硬质合金刀具、高温发热体与航天配重。",
+    75: "过渡金属，极为稀有，熔点居金属第二位，广泛用于喷气发动机单晶高温叶片与高辛烷值石化催化。",
+    76: "过渡金属（铂系），已知密度最大的稳定化学元素，硬而脆且耐磨，常用于高端钢笔笔尖与精密电触点。",
+    77: "过渡金属（铂系），耐腐蚀性最强的金属之一，熔点极高，常用于火花塞电极、高温坩埚及国际标准尺。",
+    78: "过渡金属（铂系），密度高、延展性佳且化学性质极稳定，广泛用于汽车催化、燃料电池电极及抗癌药物。",
+    79: "过渡金属，化学性质极稳定、延展性居金属之首，广泛用于微电子键合引线、航天热防护镀膜及贵金属储备。",
+    80: "过渡金属，常温常压下唯一呈液态的金属，密度大且具毒性，曾广泛用于温度计、气压计与科研仪器。",
+    81: "贫金属，外观似铅、质地柔软，化合物具有极高毒性，现严格受限，仅少量用于红外光学晶体与科研。",
+    82: "贫金属，密度大、质软且熔点低，防辐射能力优异，广泛用于铅酸蓄电池、核辐射屏蔽与隔音减震。",
+    83: "贫金属，毒性极低、具有逆磁性与漂亮阶梯状氧化彩晶，广泛用于无铅焊料、胃药及低熔点保险合金。",
+    84: "贫金属，居里夫人发现的强放射性元素，衰变放热显著，曾用于航天器放射性同位素热源与静电消除器。",
+    85: "卤素，地壳中最稀有的天然元素之一，具强放射性且半衰期极短，其物理化学性质多通过痕量研究推测。",
+    86: "惰性气体，天然放射性气体，无色无味且易在地下室积聚，具健康风险，也是地质断层与地震研究指标。",
+    87: "碱金属，极度罕见且具强放射性，半衰期仅约 22 分钟，化学性质极活泼，目前仅用于原子物理实验。",
+    88: "碱土金属，强放射性银白色金属，曾因夜光特性广泛研究，现严格限制用于核医学放射治疗与科研。",
+    89: "锕系放射性金属，暗处可发出淡蓝色切伦科夫微光，其同位素 225Ac 在靶向放射抗癌疗法中备受关注。",
+    90: "锕系放射性金属，地壳丰度高于铀，具备作为下一代熔盐核反应堆核燃料的潜力，也用于耐热光学材料。",
+    91: "锕系放射性金属，天然存在但极为稀少且有高毒放射性，半衰期较长，主要用于海洋沉积物定年与科研。",
+    92: "锕系放射性金属，自然界存在的最重主要元素，235U 可发生可控核裂变，是核电站与核能发电的核心燃料。",
+    93: "锕系人工放射性金属，首个被人工合成的超铀元素，部分同位素半衰期极长，用于中子探测与 238Pu 制备。",
+    94: "锕系人工放射性金属，239Pu 用于核能反应堆，238Pu 衰变持续放热，长期为深空探测器提供能源。",
+    95: "锕系人工放射性金属，由中子轰击钚制得，其同位素 241Am 微量用于民用离子感烟火灾报警器。",
+    96: "锕系人工放射性金属，为纪念居里夫妇命名，244Cm 常作为航天车岩石成分分析仪的 α 射线源。",
+    97: "锕系人工放射性金属，极为稀有、仅能通过高通量核反应堆微量合成，主要用于合成更重的超重元素。",
+    98: "锕系人工放射性金属，252Cf 是极强的中子发射源，广泛用于油气测井、核反应堆启动及癌症放疗。",
+    99: "锕系人工放射性金属，为纪念爱因斯坦命名，首次发现于氢弹试验残骸，仅用于重元素核物理基础研究。",
+    100: "锕系人工放射性金属，难以通过中子俘获继续大量合成更重元素，产量极微，仅用于实验室科研。",
+    101: "锕系人工放射性金属，为纪念门捷列夫命名，每次仅能合成少量原子，用于研究重锕系化学规律。",
+    102: "锕系人工放射性金属，为纪念诺贝尔命名，具较高稳定性倾向的二价态，半衰期短，仅用于核科学实验。",
+    103: "锕系人工放射性金属，周期表锕系末位元素，为纪念回旋加速器发明人劳伦斯命名，仅用于核物理研究。",
+    104: "人工合成的超重过渡金属，具强放射性且半衰期极短，化学行为似铪，目前仅用于核物理基础研究。",
+    105: "人工合成的超重过渡金属，具强放射性且半衰期极短，化学性质预计近钽，目前仅用于核物理基础研究。",
+    106: "人工合成的超重过渡金属，具强放射性且半衰期极短，预计性质近钨，目前仅用于核物理基础研究。",
+    107: "人工合成的超重过渡金属，具强放射性且半衰期极短，以物理学家玻尔命名，目前仅用于核物理基础研究。",
+    108: "人工合成的超重过渡金属，具强放射性且半衰期极短，理论密度极高，目前仅用于核物理基础研究。",
+    109: "人工合成的超重过渡金属，具强放射性且半衰期极短，以迈特纳命名，目前仅用于核物理基础研究。",
+    110: "人工合成的超重过渡金属，具强放射性且半衰期极短，预计近铂性质，目前仅用于核物理基础研究。",
+    111: "人工合成的超重过渡金属，具强放射性且半衰期极短，以伦琴命名，目前仅用于核物理基础研究。",
+    112: "人工合成的超重过渡金属，具强放射性且半衰期极短，以哥白尼命名，目前仅用于核物理基础研究。",
+    113: "人工合成的超重贫金属，具强放射性且半衰期极短，亚洲团队首个命名元素，目前仅用于核物理基础研究。",
+    114: "人工合成的超重贫金属，具强放射性且半衰期极短，位于理论“稳定岛”附近，目前仅用于核物理基础研究。",
+    115: "人工合成的超重贫金属，具强放射性且半衰期极短，目前仅用于探索原子核结构与超重元素化学。",
+    116: "人工合成的超重贫金属，具强放射性且半衰期极短，目前仅用于重离子碰撞与超重核物理基础研究。",
+    117: "人工合成的超重放射性元素，位于卤素族末位，半衰期仅毫秒级，目前仅用于核物理基础研究。",
+    118: "人工合成的超重放射性元素，已知原子序数最大的元素，位于惰性气体末位且半衰期极短，目前仅用于核物理基础研究。",
+  };
   function applyClientCatalogPatches(catalog) {
     if (!catalog || !catalog.activeModels) return catalog;
     for (const [key, patch] of Object.entries(CLIENT_DEPRECATED_FALLBACK)) {
       if (catalog.activeModels[key]) {
         catalog.activeModels[key] = { ...catalog.activeModels[key], ...patch };
+      }
+    }
+    if (Array.isArray(catalog.elements)) {
+      for (const el of catalog.elements) {
+        if (el && !el.chem && CLIENT_CHEM_FALLBACK[el.z]) {
+          el.chem = CLIENT_CHEM_FALLBACK[el.z];
+        }
+      }
+    }
+    for (const m of Object.values(catalog.activeModels)) {
+      if (m && m.z != null && !m.chemIntro && CLIENT_CHEM_FALLBACK[m.z]) {
+        m.chemIntro = CLIENT_CHEM_FALLBACK[m.z];
       }
     }
     if (catalog.stats) {
@@ -1104,6 +1260,8 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       head.append(s, n);
       const tag = document.createElement('div'); tag.className = 'spot-tag'; tag.textContent = '🔒 尚未点亮 · 等待 Google 解锁下一代元素模型';
       spot.append(head, tag);
+      const chemText = el.chem || getElementChemIntro(el.z);
+      if (chemText) spot.appendChild(createSpotChemEl(chemText));
     } else if (current) {
       const head = document.createElement('div'); head.className = 'spot-head';
       const s = document.createElement('span'); s.className = 'spot-sym'; s.style.color = current.color; s.textContent = current.sym;
@@ -1118,6 +1276,10 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       const lvText = current.isDeprecated ? '已停服归档' : (current.thinkingLevels?.length ? `思考:${state.thinkingLevel}` : '固定/自动模式');
       meta.textContent = `上下文:${current.contextWindow} · 速度:${current.speed} · ${lvText}`;
       spot.append(head, tag, meta);
+      if (current.z != null) {
+        const chemText = current.chemIntro || getElementChemIntro(current.z);
+        if (chemText) spot.appendChild(createSpotChemEl(chemText));
+      }
     }
     chamber.appendChild(spot);
 
@@ -1371,6 +1533,49 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     }
   }
 
+  function formatSpotChem(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    if (raw.length <= 34) return raw;
+    const parts = raw.replace(/。+$/, '').split('，').filter(Boolean);
+    let acc = parts[0] || raw;
+    for (let i = 1; i < parts.length; i++) {
+      const next = `${acc}，${parts[i]}`;
+      if (next.length <= 36) acc = next;
+      else break;
+    }
+    return acc.endsWith('。') ? acc : `${acc}。`;
+  }
+
+  function createSpotChemEl(chemText) {
+    const div = document.createElement('div');
+    div.className = 'spot-chem';
+    div.textContent = formatSpotChem(chemText);
+    div.title = String(chemText || '');
+    return div;
+  }
+
+  function getElementChemIntro(zOrSym) {
+    const list = state.catalog?.elements || [];
+    if (zOrSym == null || zOrSym === '') return '';
+    const match = typeof zOrSym === 'number'
+      ? list.find((e) => e.z === zOrSym)
+      : list.find((e) => e.sym === zOrSym || e.z === Number(zOrSym));
+    if (match?.chem) return match.chem;
+    const keyNum = match?.z ?? Number(zOrSym);
+    if (Number.isFinite(keyNum) && CLIENT_CHEM_FALLBACK[keyNum]) return CLIENT_CHEM_FALLBACK[keyNum];
+    return '';
+  }
+
+  function createChemBlock(z, zh, sym, chemText) {
+    const chem = document.createElement('p');
+    chem.className = 'ih-chem';
+    const strong = document.createElement('strong');
+    strong.textContent = `⚗️ 元素简介（${z} ${zh} · ${sym}）：`;
+    chem.append(strong, document.createTextNode(chemText));
+    return chem;
+  }
+
   function renderInspector() {
     const panel = byId('inspectorPanel');
     panel.replaceChildren();
@@ -1388,10 +1593,13 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       info.append(t, tl); head.append(tile, info);
       const p = document.createElement('p'); p.className = 'ih-summary';
       p.textContent = `原子序数 ${el.z}（${el.en}）尚未点亮模型，等待 Google 未来解锁。点击任意高亮元素即可直接切换对话模型。`;
+      const chemText = el.chem || getElementChemIntro(el.z);
       const back = document.createElement('button'); back.type = 'button'; back.className = 'link-btn';
       back.textContent = `↩ 返回已选中模型 (${state.selectedKey})`;
       back.onclick = () => { state.lockedPreview = null; renderAll(); };
-      panel.append(head, p, back);
+      panel.append(head, p);
+      if (chemText) panel.appendChild(createChemBlock(el.z, el.zh, el.sym, chemText));
+      panel.appendChild(back);
       return;
     }
 
@@ -1435,7 +1643,15 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       const sv = document.createElement('strong'); sv.textContent = v;
       box.append(sk, sv); stats.appendChild(box);
     });
-    panel.append(head, sum, stats);
+    panel.append(head, sum);
+    if (info.z != null) {
+      const elMeta = (state.catalog?.elements || []).find((e) => e.z === info.z);
+      const chemText = info.chemIntro || getElementChemIntro(info.z);
+      if (chemText) {
+        panel.appendChild(createChemBlock(info.z, elMeta?.zh || info.sym, info.sym, chemText));
+      }
+    }
+    panel.appendChild(stats);
 
     if (!info.isDeprecated && !info.isEasterEgg) {
       const eq = state.quota?.elements?.[info.key];

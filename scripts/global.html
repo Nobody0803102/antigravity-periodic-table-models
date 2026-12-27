@@ -206,6 +206,19 @@ html[data-theme="light"] .el .dep-dot { background: rgba(244, 63, 94, 0.14); bor
 .spot-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spot-tag { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spot-meta { display: flex; flex-wrap: nowrap; gap: 6px; font-size: 9.5px; color: var(--text-dim); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-chem {
+  font-size: 9.5px;
+  line-height: 1.38;
+  color: var(--text-muted);
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  opacity: 0.92;
+}
 .orch-col { display: flex; flex-direction: column; gap: 4px; justify-content: center; min-width: 0; }
 .orch-label { font-size: 9px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-dim); }
 .orch-card { --c: #e879f9; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 8px; min-width: 0; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--c) 20%, transparent), color-mix(in srgb, var(--c) 6%, var(--bg-elev))); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
@@ -246,6 +259,17 @@ html[data-theme="light"] .el .dep-dot { background: rgba(244, 63, 94, 0.14); bor
 .fav-btn.active { color: #facc15; border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.12); }
 .ih-tagline { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 .ih-summary { font-size: 12px; margin: 0; opacity: 0.92; }
+.ih-chem {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: -4px 0 0 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border-left: 2.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
+}
+.ih-chem strong { color: var(--text); font-weight: 700; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .stat-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; }
@@ -983,7 +1007,14 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     const spot = document.createElement('div'); spot.className = 'spotlight';
     if (state.lockedPreview) {
       const el = state.lockedPreview;
-      spot.innerHTML = `<div class="spot-head"><span class="spot-sym" style="color:var(--text-muted)">${el.sym}</span><span class="spot-name">${el.z} ${el.zh} (${el.en})</span></div><div class="spot-tag">🔒 尚未点亮 · 等待 Google 解锁</div>`;
+      const head = document.createElement('div'); head.className = 'spot-head';
+      const s = document.createElement('span'); s.className = 'spot-sym'; s.style.color = 'var(--text-muted)'; s.textContent = el.sym;
+      const n = document.createElement('span'); n.className = 'spot-name'; n.textContent = `${el.z} ${el.zh} (${el.en})`;
+      head.append(s, n);
+      const t = document.createElement('div'); t.className = 'spot-tag'; t.textContent = '🔒 尚未点亮 · 等待 Google 解锁';
+      spot.append(head, t);
+      const chemText = el.chem || getElementChemIntro(el.z);
+      if (chemText) spot.appendChild(createSpotChemEl(chemText));
     } else if (cur) {
       const lvT = cur.isDeprecated ? '已停服归档' : (cur.thinkingLevels?.length ? `思考:${state.thinkingLevel}` : '固定/自动');
       const head = document.createElement('div'); head.className = 'spot-head';
@@ -997,6 +1028,10 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       const t = document.createElement('div'); t.className = 'spot-tag'; t.textContent = cur.tagline;
       const m = document.createElement('div'); m.className = 'spot-meta'; m.textContent = `上下文:${cur.contextWindow} · 速度:${cur.speed} · ${lvT}`;
       spot.append(head, t, m);
+      if (cur.z != null) {
+        const chemText = cur.chemIntro || getElementChemIntro(cur.z);
+        if (chemText) spot.appendChild(createSpotChemEl(chemText));
+      }
     }
     ch.appendChild(spot);
     const oc = document.createElement('div'); oc.className = 'orch-col';
@@ -1212,13 +1247,67 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     }
   }
 
+  function formatSpotChem(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    if (raw.length <= 34) return raw;
+    const parts = raw.replace(/。+$/, '').split('，').filter(Boolean);
+    let acc = parts[0] || raw;
+    for (let i = 1; i < parts.length; i++) {
+      const next = `${acc}，${parts[i]}`;
+      if (next.length <= 36) acc = next;
+      else break;
+    }
+    return acc.endsWith('。') ? acc : `${acc}。`;
+  }
+
+  function createSpotChemEl(chemText) {
+    const div = document.createElement('div');
+    div.className = 'spot-chem';
+    div.textContent = formatSpotChem(chemText);
+    div.title = String(chemText || '');
+    return div;
+  }
+
+  function getElementChemIntro(zOrSym) {
+    const list = state.catalog?.elements || [];
+    if (zOrSym == null || zOrSym === '') return '';
+    const match = typeof zOrSym === 'number'
+      ? list.find((e) => e.z === zOrSym)
+      : list.find((e) => e.sym === zOrSym || e.z === Number(zOrSym));
+    return match?.chem || '';
+  }
+
+  function createChemBlock(z, zh, sym, chemText) {
+    const chem = document.createElement('p');
+    chem.className = 'ih-chem';
+    const strong = document.createElement('strong');
+    strong.textContent = `⚗️ 元素简介（${z} ${zh} · ${sym}）：`;
+    chem.append(strong, document.createTextNode(chemText));
+    return chem;
+  }
+
   function renderInspector() {
     const panel = byId('inspectorPanel'); panel.replaceChildren();
     if (state.lockedPreview) {
       const el = state.lockedPreview;
-      panel.innerHTML = `<div class="inspector-head"><div class="big-tile" style="--c:#64748b"><span class="bz">${el.z}</span><span class="bsym">${el.sym}</span><span class="bsub">LOCKED</span></div><div class="ih-info"><h3 class="ih-title">${el.zh} · ${el.en}</h3><div class="ih-tagline">🔒 尚未解锁的化学元素格子</div></div></div><p class="ih-summary">原子序数 ${el.z}（${el.en}）等待 Google 未来发布对应元素模型。</p>`;
+      const head = document.createElement('div'); head.className = 'inspector-head';
+      const tile = document.createElement('div'); tile.className = 'big-tile'; tile.style.setProperty('--c', '#64748b');
+      const bz = document.createElement('span'); bz.className = 'bz'; bz.textContent = String(el.z);
+      const bsym = document.createElement('span'); bsym.className = 'bsym'; bsym.textContent = el.sym;
+      const bsub = document.createElement('span'); bsub.className = 'bsub'; bsub.textContent = 'LOCKED';
+      tile.append(bz, bsym, bsub);
+      const info = document.createElement('div'); info.className = 'ih-info';
+      const t = document.createElement('h3'); t.className = 'ih-title'; t.textContent = `${el.zh} · ${el.en}`;
+      const tl = document.createElement('div'); tl.className = 'ih-tagline'; tl.textContent = '🔒 尚未解锁的化学元素格子';
+      info.append(t, tl); head.append(tile, info);
+      const p = document.createElement('p'); p.className = 'ih-summary';
+      p.textContent = `原子序数 ${el.z}（${el.en}）等待 Google 未来发布对应元素模型。`;
+      const chemText = el.chem || getElementChemIntro(el.z);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'link-btn';
       b.textContent = `↩ 返回已选模型 (${state.selectedKey})`; b.onclick = () => { state.lockedPreview = null; renderAll(); };
+      panel.append(head, p);
+      if (chemText) panel.appendChild(createChemBlock(el.z, el.zh, el.sym, chemText));
       panel.appendChild(b); return;
     }
     const info = getCurrentModel(); if (!info) return;
@@ -1252,7 +1341,15 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       const sk = document.createElement('span'); sk.textContent = k; const sv = document.createElement('strong'); sv.textContent = v;
       box.append(sk, sv); stats.appendChild(box);
     });
-    panel.append(head, sum, stats);
+    panel.append(head, sum);
+    if (info.z != null) {
+      const elMeta = (state.catalog?.elements || []).find((e) => e.z === info.z);
+      const chemText = info.chemIntro || getElementChemIntro(info.z);
+      if (chemText) {
+        panel.appendChild(createChemBlock(info.z, elMeta?.zh || info.sym, info.sym, chemText));
+      }
+    }
+    panel.appendChild(stats);
     if (!info.isDeprecated && !info.isEasterEgg) {
       const eq = state.quota?.elements?.[info.key];
       if (eq && (eq.remainingPct != null || eq.status === 'exhausted')) {
@@ -1558,7 +1655,7 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
   (async () => {
     if (!window.parent || window.parent === window) { renderAll(); return; }
     try {
-      const init = await rpcRequest('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'periodic-table-models', version: '1.4.0' }, appCapabilities: {} });
+      const init = await rpcRequest('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'periodic-table-models', version: '1.4.1' }, appCapabilities: {} });
       if (init?.hostCapabilities) state.hostCaps = init.hostCapabilities;
       if (init?.hostContext) applyHostContext(init.hostContext);
       rpcNotify('ui/notifications/initialized', {});

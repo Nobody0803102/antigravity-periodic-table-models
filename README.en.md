@@ -14,6 +14,7 @@ A **Google Antigravity** global plugin inspired by the dark neon Periodic Table 
 ## Core Highlights
 
 - **Full 118-element Periodic Table**: Responsive proportional scaling fits all 18 columns cleanly inside narrow panes (with a `1:1 Scroll` toggle), collapsible lanthanides (57–71) and actinides (89–103), plus a compact lit-elements matrix view.
+- **Chemistry Brief for All 118 Elements**: Every chemical element tile (both active model tiles and locked tiles) displays a concise formal chemistry overview on its own separate line below the model description, and the central periodic-table spotlight card shows a compact preview (hover for the full text).
 - **Highlighted Sidecar Direct-Switch Callout**: The left global view highlights the right-hand Sidecar pane as the direct way to switch conversation models, with shortcut tips and a one-click copy trigger command.
 - **Live Remaining Quota Panel** (both entrypoints): The right Sidecar calls local `GetUserStatus` directly (using only official injected env vars, zero process scanning) and atomically writes a credential-free display snapshot (`quota_snapshot.json`) into the plugin's own data directory for the global view. Both views show plan badges, color-coded shared-pool progress bars, live reset countdowns, and 15s auto-refresh, plus a per-element bar inside the inspector.
 - **Deprecated Model Archive & Hard Block**: `18 Ar` (Gemini 4 Argon, retired 2026-12-15) is clearly badged as deprecated with retirement notes and quick-jump buttons to `6 C` / `10 Ne`. Both frontend and backend block creating new conversations, switching models, or dispatching subagents on deprecated models, and the recommender skips them automatically.
@@ -67,7 +68,7 @@ A **Google Antigravity** global plugin inspired by the dark neon Periodic Table 
 
 ### Option 1: Download Release Archive (Recommended)
 
-1. Download `periodic-table-models-v1.4.0.zip` from [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest);
+1. Download `periodic-table-models-v1.4.1.zip` from [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest);
 2. Extract it into your Antigravity global plugins directory (ensure `<plugins-dir>/periodic-table-models/plugin.json` exists):
    - **Windows**: `%USERPROFILE%\.gemini\config\plugins\`
    - **macOS / Linux**: `~/.gemini/config/plugins/`
