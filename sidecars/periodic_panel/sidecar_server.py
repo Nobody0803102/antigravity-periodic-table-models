@@ -75,6 +75,7 @@ DEFAULT_PREFS: dict[str, Any] = {
     "viewMode": "table",
     "themeMode": "studio-dark",
     "autoHandshake": True,
+    "soundEnabled": True,
     "history": [],
 }
 
@@ -135,6 +136,8 @@ def update_prefs(patch: dict[str, Any]) -> dict[str, Any]:
         prefs["themeMode"] = patch["theme_mode"]
     if "auto_handshake" in patch:
         prefs["autoHandshake"] = bool(patch["auto_handshake"])
+    if "sound_enabled" in patch:
+        prefs["soundEnabled"] = bool(patch["sound_enabled"])
     if isinstance(patch.get("append_history"), dict):
         entry = dict(patch["append_history"])
         entry.setdefault("time", datetime.now().strftime("%H:%M:%S"))

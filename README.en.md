@@ -19,6 +19,7 @@ A **Google Antigravity** global plugin inspired by the dark neon Periodic Table 
 - **Deprecated Model Archive & Hard Block**: `18 Ar` (Gemini 4 Argon, retired 2026-12-15) is clearly badged as deprecated with retirement notes and quick-jump buttons to `6 C` / `10 Ne`. Both frontend and backend block creating new conversations, switching models, or dispatching subagents on deprecated models, and the recommender skips them automatically.
 - **Three One-Click Actions** (right Sidecar): switch the active conversation to the chosen model (with default auto-handshake when prompt is empty), silently start a new conversation in any selected workspace, or dispatch a subagent with a specific model without changing the main conversation model.
 - **Workspace-Grouped Conversation Picker** (right Sidecar): reads local project names read-only, groups conversations with `<optgroup>`, filters by workspace (including empty workspaces and standalone chats), and targets the chosen workspace when creating new conversations.
+- **Element Signature Sound Effects** (zero-dependency Web Audio API synthesizer, no audio assets): distinct synthesized timbres for `H`, `He`, `C`, `Ne`, `Ar`, `K`, `Or·Ne`, and `Or·C`, atomic-number pitch scale for locked tiles, rising tones for thinking levels, overclock easter-egg arpeggio, plus a persisted **`🔊 音效 / 🔇 静音`** toggle in the top bar.
 - **`19 K` Nano Banana 🍌 Easter Egg**: Particle burst + style preset chips dispatching straight to `image-generator`.
 - **Dynamic Thinking Levels**: `Low` / `Medium` / `High` / `XHigh` selector with heavy-token warnings, and highlighted configuration hints for `Or·Ne` / `Or·C`.
 - **Smart Task Recommender**: Describe a task in one sentence to get the top 3 active elements and suggested thinking levels.
@@ -66,7 +67,7 @@ A **Google Antigravity** global plugin inspired by the dark neon Periodic Table 
 
 ### Option 1: Download Release Archive (Recommended)
 
-1. Download `periodic-table-models-v1.3.0.zip` from [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest);
+1. Download `periodic-table-models-v1.4.0.zip` from [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest);
 2. Extract it into your Antigravity global plugins directory (ensure `<plugins-dir>/periodic-table-models/plugin.json` exists):
    - **Windows**: `%USERPROFILE%\.gemini\config\plugins\`
    - **macOS / Linux**: `~/.gemini/config/plugins/`

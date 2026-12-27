@@ -47,6 +47,7 @@ DEFAULT_PREFS: dict[str, Any] = {
     "viewMode": "table",
     "themeMode": "studio-dark",
     "autoHandshake": True,
+    "soundEnabled": True,
 }
 
 _MEM_PREFS: dict[str, Any] = json.loads(json.dumps(DEFAULT_PREFS, ensure_ascii=False))
@@ -172,6 +173,8 @@ def update_prefs(args: dict[str, Any]) -> dict[str, Any]:
         prefs["themeMode"] = args["theme_mode"]
     if "auto_handshake" in args:
         prefs["autoHandshake"] = bool(args["auto_handshake"])
+    if "sound_enabled" in args:
+        prefs["soundEnabled"] = bool(args["sound_enabled"])
 
     _MEM_PREFS.clear()
     _MEM_PREFS.update(json.loads(json.dumps(prefs, ensure_ascii=False)))
@@ -253,6 +256,7 @@ TOOLS: list[dict[str, Any]] = [
             "view_mode": {"type": "string"},
             "theme_mode": {"type": "string"},
             "auto_handshake": {"type": "boolean"},
+            "sound_enabled": {"type": "boolean"},
         },
         meta=APP_ONLY,
     ),
@@ -319,7 +323,7 @@ def dispatch(req: dict[str, Any]) -> dict[str, Any]:
         return {
             "protocolVersion": proto,
             "capabilities": {"tools": {}, "resources": {}},
-            "serverInfo": {"name": "periodic-table-models", "version": "1.3.0"},
+            "serverInfo": {"name": "periodic-table-models", "version": "1.4.0"},
         }
     if method == "ping":
         return {}

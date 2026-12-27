@@ -19,6 +19,7 @@
 - **已下架模型归档备注与硬拦截**：`18 Ar`（Gemini 4 Argon，2026-12-15 停服）显式标注「已下架」角标与详细停服备注，并提供一键改选替代模型（`6 C` / `10 Ne`），前后端双重禁止使用已下架模型开启新对话、切换模型或派发子代理；
 - **三大直达操作**（右侧 Sidecar）：按所选模型直接向当前对话发消息、后台静默开新对话、派发指定模型子代理（不切主模型）；推荐直接把任务填在面板输入框中发送（官方接口会严格按所选模型执行本轮，不会改写桌面端主输入框左下角模型下拉框状态）；
 - **目标对话按工作区分类**（右侧 Sidecar）：自动识别本地项目名与无工作区独立对话，支持下拉筛选、`<optgroup>` 分组展示，以及直接向指定工作区（含空工作区）后台新建对话；
+- **元素专属点击音效**（Web Audio API 零依赖实时合成，无需外部音频文件）：点击 `H / He / C / Ne / Ar / K / Or·Ne / Or·C` 各有差异化音色（晶体高频、气泡上扬、旗舰低音和弦、霓虹泛音、下架提示音、香蕉滑音、双核接力和弦），未解锁元素格按原子序数呈柔和音阶微触感，支持思考深度递增音高、超频彩蛋琶音与顶栏 **`🔊 音效 / 🔇 静音`** 一键开关（偏好自动持久化）；
 - **`19 K` Nano Banana 🍌 生图彩蛋格**：粒子动效 + 风格快捷词，一键派发 `image-generator` 子代理生图/修图；
 - **动态思考深度调节**：支持 `Low` / `Medium` / `High` / `XHigh` 与高耗 Token 提示，`Or·Ne` / `Or·C` 高亮标注设置路径；
 - **智能任务推荐**：输入一句任务描述推荐 Top 3 现役元素与思考深度（自动过滤已下架模型）。
@@ -66,7 +67,7 @@
 
 ### 方式一：下载 Release 安装包（推荐）
 
-1. 前往 [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest) 下载 `periodic-table-models-v1.3.0.zip`；
+1. 前往 [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest) 下载 `periodic-table-models-v1.4.0.zip`；
 2. 将压缩包解压到 Antigravity 全局插件目录（解压后应为 `<插件目录>/periodic-table-models/plugin.json`）：
    - **Windows**：`%USERPROFILE%\.gemini\config\plugins\`
    - **macOS / Linux**：`~/.gemini/config/plugins/`
