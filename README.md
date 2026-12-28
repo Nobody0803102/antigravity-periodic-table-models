@@ -14,14 +14,15 @@
 ## 核心亮点
 
 - **完整 118 号元素周期表**：自适应等比缩放完整显示 18 列 + 一键切换 `1:1滚动`，含可折叠镧系（57–71）与锕系（89–103），以及紧凑点亮矩阵视图；
-- **118 号元素正规化学简介**：每个元素详情卡（含点亮化学元素与未解锁元素格）均附带简短正规的中文化学元素简介（与现有模型说明分行显示）；周期表中央展示框（`.spotlight`）底部同步呈现精简版简介（悬停可查看完整版）；
+- **118 号元素正规化学简介 & 元素发现史**：每个元素详情卡（含点亮化学元素与未解锁元素格）均附带简短正规的中文化学元素简介（与现有模型说明分行显示）及 AI Studio 风格的 **`Discovered by ...` 元素发现史**；周期表中央展示框（`.spotlight`）底部同步呈现精简版简介（悬停可查看完整版）；
+- **定向开放模型展示 (`22 Ti` / Gemini Titanium)**：同步复刻 Google AI Studio 的 `22 Ti`（带 `↗` 角标与官方公告外链，`Only available for cyber defenders`），前后端双重拦截在个人端直接建对话/切模型，智能推荐自动跳过；
 - **Sidecar 直切高亮指引**：左侧全局全屏页的目标对话切换区高亮提示使用右侧 Sidecar 面板直接切换对话（附快捷键提示与一键复制呼出指令）；
 - **实时剩余额度板块**（双入口同步展示）：由右侧 Sidecar 直连本地 `GetUserStatus` 并同步纯展示快照（无任何凭证）至本插件数据目录，两侧均显示账号套餐、Gemini 元素共享池 / 合作模型池剩余百分比进度条、重置倒计时与 15 秒自动刷新（并同步在详情卡显示当前元素余量）；
 - **已下架模型归档备注与硬拦截**：`18 Ar`（Gemini 4 Argon，2026-12-15 停服）显式标注「已下架」角标与详细停服备注，并提供一键改选替代模型（`6 C` / `10 Ne`），前后端双重禁止使用已下架模型开启新对话、切换模型或派发子代理；
 - **三大直达操作**（右侧 Sidecar）：按所选模型直接向当前对话发消息、后台静默开新对话、派发指定模型子代理（不切主模型）；推荐直接把任务填在面板输入框中发送（官方接口会严格按所选模型执行本轮，不会改写桌面端主输入框左下角模型下拉框状态）；
 - **目标对话按工作区分类**（右侧 Sidecar）：自动识别本地项目名与无工作区独立对话，支持下拉筛选、`<optgroup>` 分组展示，以及直接向指定工作区（含空工作区）后台新建对话；
 - **元素专属点击音效**（Web Audio API 零依赖实时合成，无需外部音频文件）：点击 `H / He / C / Ne / Ar / K / Or·Ne / Or·C` 各有差异化音色（晶体高频、气泡上扬、旗舰低音和弦、霓虹泛音、下架提示音、香蕉滑音、双核接力和弦），未解锁元素格按原子序数呈柔和音阶微触感，支持思考深度递增音高、超频彩蛋琶音与顶栏 **`🔊 音效 / 🔇 静音`** 一键开关（偏好自动持久化）；
-- **`19 K` Nano Banana 🍌 生图彩蛋格**：粒子动效 + 风格快捷词，一键派发 `image-generator` 子代理生图/修图；
+- **`19 K` Nano Banana 🍌 生图彩蛋格**：内置官方原梗 *"Every banana is packed with potassium (K). Except one."* + 粒子动效 + 风格快捷词，一键派发 `image-generator` 子代理生图/修图；
 - **动态思考深度调节**：支持 `Low` / `Medium` / `High` / `XHigh` 与高耗 Token 提示，`Or·Ne` / `Or·C` 高亮标注设置路径；
 - **智能任务推荐**：输入一句任务描述推荐 Top 3 现役元素与思考深度（自动过滤已下架模型）。
 
@@ -34,6 +35,7 @@
 | `6 C` | Gemini 4 Carbon | 现役 · 旗舰深思大脑 / 架构攻坚 | Low / **Medium** / High | `Gemini Carbon ({level})` | `gemini-4-carbon-{level}`（`pro`） |
 | `10 Ne` | Gemini 4 Neon | 现役 · 代码工程主力 / 长活专家 | Low / Medium / **High** / XHigh | `Gemini Neon ({level})` | `gemini-4-neon-{level}`（`pro`） |
 | `18 Ar` | Gemini 4 Argon | ⛔ **已下架（2026-12-15 停服归档，禁止新建对话）** | 不可用 | 不可用（请改用 `C` / `Ne`） | 已禁用 |
+| `22 Ti` | Gemini Titanium | 🛡️ **定向开放（Only available for cyber defenders）** | 不可用 | 不可用（附官方公告外链） | 已拦截 |
 | `19 K` | Nano Banana 🍌 | 现役 · 钾元素生图彩蛋 | 创意快捷词 | `image-generator`（`TypeName`） | 不适用（直接派发 `image-generator`） |
 | `Or·Ne` | Orchestrator (Neon) | 现役 · 双核编排：Neon 规划 + 高速执行 | 见下方设置提示 | `Orchestrator (Neon)` | `gemini-pro-orchestrator-neon`（`pro`） |
 | `Or·C` | Orchestrator (Carbon) | 现役 · 双核编排：Carbon 规划 + 高速执行 | 见下方设置提示 | `Orchestrator (Carbon)` | `gemini-pro-orchestrator`（`pro`） |
@@ -68,7 +70,7 @@
 
 ### 方式一：下载 Release 安装包（推荐）
 
-1. 前往 [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest) 下载 `periodic-table-models-v1.4.1.zip`；
+1. 前往 [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest) 下载 `periodic-table-models-v1.5.0.zip`；
 2. 将压缩包解压到 Antigravity 全局插件目录（解压后应为 `<插件目录>/periodic-table-models/plugin.json`）：
    - **Windows**：`%USERPROFILE%\.gemini\config\plugins\`
    - **macOS / Linux**：`~/.gemini/config/plugins/`

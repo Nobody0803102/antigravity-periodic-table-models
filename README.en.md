@@ -14,14 +14,15 @@ A **Google Antigravity** global plugin inspired by the dark neon Periodic Table 
 ## Core Highlights
 
 - **Full 118-element Periodic Table**: Responsive proportional scaling fits all 18 columns cleanly inside narrow panes (with a `1:1 Scroll` toggle), collapsible lanthanides (57–71) and actinides (89–103), plus a compact lit-elements matrix view.
-- **Chemistry Brief for All 118 Elements**: Every chemical element tile (both active model tiles and locked tiles) displays a concise formal chemistry overview on its own separate line below the model description, and the central periodic-table spotlight card shows a compact preview (hover for the full text).
+- **Chemistry Brief & Discovery Credits for All 118 Elements**: Every chemical element tile (both active and locked) displays a concise formal chemistry overview on its own separate line plus an AI Studio–style **`Discovered by ...`** credit, while the central spotlight card shows a compact preview (hover for the full text).
+- **Restricted Model Tile (`22 Ti` / Gemini Titanium)**: Mirrors Google AI Studio's `22 Ti` tile (`↗` badge + official announcement link, *Only available for cyber defenders*), blocked in both frontend and backend for personal chats and skipped by the recommender.
 - **Highlighted Sidecar Direct-Switch Callout**: The left global view highlights the right-hand Sidecar pane as the direct way to switch conversation models, with shortcut tips and a one-click copy trigger command.
 - **Live Remaining Quota Panel** (both entrypoints): The right Sidecar calls local `GetUserStatus` directly (using only official injected env vars, zero process scanning) and atomically writes a credential-free display snapshot (`quota_snapshot.json`) into the plugin's own data directory for the global view. Both views show plan badges, color-coded shared-pool progress bars, live reset countdowns, and 15s auto-refresh, plus a per-element bar inside the inspector.
 - **Deprecated Model Archive & Hard Block**: `18 Ar` (Gemini 4 Argon, retired 2026-12-15) is clearly badged as deprecated with retirement notes and quick-jump buttons to `6 C` / `10 Ne`. Both frontend and backend block creating new conversations, switching models, or dispatching subagents on deprecated models, and the recommender skips them automatically.
 - **Three One-Click Actions** (right Sidecar): switch the active conversation to the chosen model (with default auto-handshake when prompt is empty), silently start a new conversation in any selected workspace, or dispatch a subagent with a specific model without changing the main conversation model.
 - **Workspace-Grouped Conversation Picker** (right Sidecar): reads local project names read-only, groups conversations with `<optgroup>`, filters by workspace (including empty workspaces and standalone chats), and targets the chosen workspace when creating new conversations.
 - **Element Signature Sound Effects** (zero-dependency Web Audio API synthesizer, no audio assets): distinct synthesized timbres for `H`, `He`, `C`, `Ne`, `Ar`, `K`, `Or·Ne`, and `Or·C`, atomic-number pitch scale for locked tiles, rising tones for thinking levels, overclock easter-egg arpeggio, plus a persisted **`🔊 音效 / 🔇 静音`** toggle in the top bar.
-- **`19 K` Nano Banana 🍌 Easter Egg**: Particle burst + style preset chips dispatching straight to `image-generator`.
+- **`19 K` Nano Banana 🍌 Easter Egg**: Official quote *"Every banana is packed with potassium (K). Except one."* + particle burst + style preset chips dispatching straight to `image-generator`.
 - **Dynamic Thinking Levels**: `Low` / `Medium` / `High` / `XHigh` selector with heavy-token warnings, and highlighted configuration hints for `Or·Ne` / `Or·C`.
 - **Smart Task Recommender**: Describe a task in one sentence to get the top 3 active elements and suggested thinking levels.
 
@@ -34,6 +35,7 @@ A **Google Antigravity** global plugin inspired by the dark neon Periodic Table 
 | `6 C` | Gemini 4 Carbon | Active · Flagship deep reasoning & architecture | Low / **Medium** / High | `Gemini Carbon ({level})` | `gemini-4-carbon-{level}` (`pro`) |
 | `10 Ne` | Gemini 4 Neon | Active · Coding & multi-file engineering workhorse | Low / Medium / **High** / XHigh | `Gemini Neon ({level})` | `gemini-4-neon-{level}` (`pro`) |
 | `18 Ar` | Gemini 4 Argon | ⛔ **Deprecated (retired 2026-12-15, blocked for new chats)** | Unavailable | Unavailable (use `C` / `Ne`) | Disabled |
+| `22 Ti` | Gemini Titanium | 🛡️ **Restricted (Only available for cyber defenders)** | Unavailable | Unavailable (links to announcement) | Blocked |
 | `19 K` | Nano Banana 🍌 | Active · Potassium image-gen easter egg | Style presets | `image-generator` (`TypeName`) | N/A (dispatches `image-generator`) |
 | `Or·Ne` | Orchestrator (Neon) | Active · Dual-core: Neon planner + fast executor | See note below | `Orchestrator (Neon)` | `gemini-pro-orchestrator-neon` (`pro`) |
 | `Or·C` | Orchestrator (Carbon) | Active · Dual-core: Carbon planner + fast executor | See note below | `Orchestrator (Carbon)` | `gemini-pro-orchestrator` (`pro`) |
@@ -68,7 +70,7 @@ A **Google Antigravity** global plugin inspired by the dark neon Periodic Table 
 
 ### Option 1: Download Release Archive (Recommended)
 
-1. Download `periodic-table-models-v1.4.1.zip` from [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest);
+1. Download `periodic-table-models-v1.5.0.zip` from [Releases](https://github.com/Nobody0803102/antigravity-periodic-table-models/releases/latest);
 2. Extract it into your Antigravity global plugins directory (ensure `<plugins-dir>/periodic-table-models/plugin.json` exists):
    - **Windows**: `%USERPROFILE%\.gemini\config\plugins\`
    - **macOS / Linux**: `~/.gemini/config/plugins/`

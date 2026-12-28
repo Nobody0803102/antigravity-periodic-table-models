@@ -718,6 +718,8 @@ def build_switch_command(
     resolved = resolve_subagent_model(element, thinking_level)
     if resolved.get("isDeprecated"):
         raise ValueError(f"⛔ {resolved['modelName']} 已下架，无法切换到该模型，请改用 6 C (Carbon) 或 10 Ne (Neon)。")
+    if resolved.get("isRestricted"):
+        raise ValueError(f"🛡️ {resolved['modelName']} 仅面向网络安全防御者定向开放，无法直接切换到该模型，请改用 6 C (Carbon) 或 10 Ne (Neon)。")
     raw_prompt = (prompt or "").strip()
 
     if resolved["isEasterEgg"]:
@@ -773,6 +775,8 @@ def build_dispatch_command(
     resolved = resolve_subagent_model(element, thinking_level)
     if resolved.get("isDeprecated"):
         raise ValueError(f"⛔ {resolved['modelName']} 已下架，无法派发该模型子代理，请改用 6 C (Carbon) 或 10 Ne (Neon)。")
+    if resolved.get("isRestricted"):
+        raise ValueError(f"🛡️ {resolved['modelName']} 仅面向网络安全防御者定向开放，无法派发该模型子代理，请改用 6 C (Carbon) 或 10 Ne (Neon)。")
     raw_prompt = (prompt or "").strip()
     if resolved["isEasterEgg"]:
         task = raw_prompt or "请帮我生成一张极具科技感的赛博霓虹元素周期表图标（1:1）。"
@@ -941,6 +945,8 @@ def handle_new_conversation(payload: dict[str, Any]) -> tuple[int, dict[str, Any
     resolved = resolve_subagent_model(element, thinking_level)
     if resolved.get("isDeprecated"):
         return 400, {"ok": False, "error": f"⛔ {resolved['modelName']} 已下架，无法开启新对话。{resolved.get('deprecatedNote') or ''}"}
+    if resolved.get("isRestricted"):
+        return 400, {"ok": False, "error": f"🛡️ {resolved['modelName']} 仅面向网络安全防御者定向开放，无法开启新对话。{resolved.get('restrictedNote') or ''}"}
     if resolved["isEasterEgg"]:
         # 19 K 香蕉格直接派发到当前对话
         return handle_switch_and_send(payload)

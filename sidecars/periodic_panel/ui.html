@@ -215,6 +215,28 @@ html[data-theme="light"] .mode-badge { color: #047857; }
 .el.lit.selected { z-index: 5; border-color: var(--c); animation: pulseGlow 2.2s ease-in-out infinite; box-shadow: 0 0 0 2px var(--c), 0 0 20px color-mix(in srgb, var(--c) 55%, transparent); }
 .el.lit.deprecated { opacity: 0.68; border-style: dashed; filter: saturate(0.35); }
 .el.lit.deprecated.selected { opacity: 0.94; border-style: solid; filter: saturate(0.55); animation: none; }
+.el.lit.restricted { border-color: rgba(96, 165, 250, 0.72); }
+.el .res-dot { position: absolute; top: 2px; right: 3px; font-size: 8.5px; line-height: 1; font-weight: 800; color: #93c5fd; }
+html[data-theme="light"] .el .res-dot { color: #2563eb; }
+.res-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; line-height: 1.2; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(96, 165, 250, 0.48); color: #93c5fd; white-space: nowrap; flex-shrink: 0; }
+html[data-theme="light"] .res-pill { background: rgba(59, 130, 246, 0.10); border-color: rgba(37, 99, 235, 0.42); color: #1d4ed8; }
+.res-box {
+  padding: 9px 11px; border-radius: 10px; font-size: 11.5px; line-height: 1.5;
+  background: rgba(59, 130, 246, 0.11); border: 1px solid rgba(96, 165, 250, 0.42); color: var(--text);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.res-box strong { color: #93c5fd; }
+html[data-theme="light"] .res-box { background: rgba(59, 130, 246, 0.08); border-color: rgba(37, 99, 235, 0.35); }
+html[data-theme="light"] .res-box strong { color: #1d4ed8; }
+.res-link {
+  display: inline-flex; align-items: center; gap: 4px; width: fit-content;
+  font-size: 11px; font-weight: 700; color: #93c5fd; text-decoration: none;
+  padding: 3px 8px; border-radius: 7px; border: 1px solid rgba(96, 165, 250, 0.48);
+  background: rgba(59, 130, 246, 0.14);
+}
+.res-link:hover { background: rgba(59, 130, 246, 0.24); }
+html[data-theme="light"] .res-link { color: #1d4ed8; border-color: rgba(37, 99, 235, 0.4); background: rgba(59, 130, 246, 0.09); }
+.qchip.restricted, .ccard.restricted { border-color: rgba(96, 165, 250, 0.62); }
 .el.locked.selected { border-color: var(--border-strong); box-shadow: 0 0 0 1px var(--border-strong); color: var(--text-muted); }
 .el.dim { opacity: 0.20; filter: grayscale(0.6); }
 .el .fav-dot { position: absolute; top: 2px; right: 3px; font-size: 8px; color: #facc15; }
@@ -322,6 +344,16 @@ html[data-theme="light"] .el .dep-dot { background: rgba(244, 63, 94, 0.14); bor
   border-left: 2.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
 }
 .ih-chem strong { color: var(--text); font-weight: 700; }
+.ih-discovery {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin: -4px 0 0 0;
+  padding-left: 2px;
+}
+.ih-discovery strong { color: var(--text-muted); font-weight: 600; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .stat-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; }
@@ -779,6 +811,174 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     117: "人工合成的超重放射性元素，位于卤素族末位，半衰期仅毫秒级，目前仅用于核物理基础研究。",
     118: "人工合成的超重放射性元素，已知原子序数最大的元素，位于惰性气体末位且半衰期极短，目前仅用于核物理基础研究。",
   };
+  const CLIENT_DISCOVERY_FALLBACK = {
+    1: "Henry Cavendish (1766)",
+    2: "Pierre Janssen & Norman Lockyer (1868)",
+    3: "Johan August Arfwedson (1817)",
+    4: "Louis Nicolas Vauquelin (1798)",
+    5: "Joseph Louis Gay-Lussac & Louis Jacques Thénard (1808)",
+    6: "Egyptians & Sumerians (c. 3750 BCE)",
+    7: "Daniel Rutherford (1772)",
+    8: "Carl Wilhelm Scheele & Joseph Priestley (1774)",
+    9: "Henri Moissan (1886)",
+    10: "William Ramsay & Morris Travers (1898)",
+    11: "Humphry Davy (1807)",
+    12: "Joseph Black (1755)",
+    13: "Hans Christian Ørsted (1825)",
+    14: "Jöns Jacob Berzelius (1824)",
+    15: "Hennig Brand (1669)",
+    16: "Ancient civilizations (c. 2000 BCE)",
+    17: "Carl Wilhelm Scheele (1774)",
+    18: "Lord Rayleigh & William Ramsay (1894)",
+    19: "Humphry Davy (1807)",
+    20: "Humphry Davy (1808)",
+    21: "Lars Fredrik Nilson (1879)",
+    22: "William Gregor (1791)",
+    23: "Andrés Manuel del Río (1801)",
+    24: "Louis Nicolas Vauquelin (1797)",
+    25: "Johan Gottlieb Gahn (1774)",
+    26: "Ancient civilizations (c. 5000 BCE)",
+    27: "Georg Brandt (1735)",
+    28: "Axel Fredrik Cronstedt (1751)",
+    29: "Ancient civilizations (c. 9000 BCE)",
+    30: "Andreas Sigismund Marggraf (1746)",
+    31: "Lecoq de Boisbaudran (1875)",
+    32: "Clemens Winkler (1886)",
+    33: "Albertus Magnus (c. 1250)",
+    34: "Jöns Jacob Berzelius (1817)",
+    35: "Antoine Jérôme Balard & Carl Löwig (1826)",
+    36: "William Ramsay & Morris Travers (1898)",
+    37: "Robert Bunsen & Gustav Kirchhoff (1861)",
+    38: "Adair Crawford & William Cruickshank (1790)",
+    39: "Johan Gadolin (1794)",
+    40: "Martin Heinrich Klaproth (1789)",
+    41: "Charles Hatchett (1801)",
+    42: "Carl Wilhelm Scheele (1778)",
+    43: "Carlo Perrier & Emilio Segrè (1937)",
+    44: "Karl Ernst Claus (1844)",
+    45: "William Hyde Wollaston (1803)",
+    46: "William Hyde Wollaston (1803)",
+    47: "Ancient civilizations (c. 5000 BCE)",
+    48: "Karl Samuel Leberecht Hermann & Friedrich Stromeyer (1817)",
+    49: "Ferdinand Reich & Hieronymous Theodor Richter (1863)",
+    50: "Ancient civilizations (c. 3500 BCE)",
+    51: "Ancient civilizations (c. 3000 BCE)",
+    52: "Franz-Joseph Müller von Reichenstein (1782)",
+    53: "Bernard Courtois (1811)",
+    54: "William Ramsay & Morris Travers (1898)",
+    55: "Robert Bunsen & Gustav Kirchhoff (1860)",
+    56: "Humphry Davy (1808)",
+    57: "Carl Gustaf Mosander (1839)",
+    58: "Jöns Jacob Berzelius & Wilhelm Hisinger (1803)",
+    59: "Carl Auer von Welsbach (1885)",
+    60: "Carl Auer von Welsbach (1885)",
+    61: "Jacob Marinsky, Lawrence Glendenin & Charles Coryell (1945)",
+    62: "Lecoq de Boisbaudran (1879)",
+    63: "Eugène-Anatole Demarçay (1901)",
+    64: "Jean Charles Galissard de Marignac (1880)",
+    65: "Carl Gustaf Mosander (1843)",
+    66: "Lecoq de Boisbaudran (1886)",
+    67: "Marc Delafontaine, Jacques-Louis Soret & Per Teodor Cleve (1878)",
+    68: "Carl Gustaf Mosander (1843)",
+    69: "Per Teodor Cleve (1879)",
+    70: "Jean Charles Galissard de Marignac (1878)",
+    71: "Georges Urbain & Carl Auer von Welsbach (1907)",
+    72: "Dirk Coster & George de Hevesy (1923)",
+    73: "Anders Gustaf Ekeberg (1802)",
+    74: "Juan & Fausto Elhuyar (1783)",
+    75: "Walter Noddack, Ida Tacke & Otto Berg (1925)",
+    76: "Smithson Tennant (1803)",
+    77: "Smithson Tennant (1803)",
+    78: "Antonio de Ulloa (1735)",
+    79: "Ancient civilizations (c. 6000 BCE)",
+    80: "Ancient civilizations (c. 1500 BCE)",
+    81: "William Crookes (1861)",
+    82: "Ancient civilizations (c. 7000 BCE)",
+    83: "Claude François Geoffroy (1753)",
+    84: "Marie & Pierre Curie (1898)",
+    85: "Dale R. Corson, Kenneth Ross MacKenzie & Emilio Segrè (1940)",
+    86: "Friedrich Ernst Dorn (1900)",
+    87: "Marguerite Perey (1939)",
+    88: "Marie & Pierre Curie (1898)",
+    89: "André-Louis Debierne (1899)",
+    90: "Jöns Jacob Berzelius (1829)",
+    91: "Kasimir Fajans & Oswald Göhring (1913)",
+    92: "Martin Heinrich Klaproth (1789)",
+    93: "Edwin McMillan & Philip Abelson (1940)",
+    94: "Glenn T. Seaborg et al. (1940)",
+    95: "Glenn T. Seaborg et al. (1944)",
+    96: "Glenn T. Seaborg, Ralph James & Albert Ghiorso (1944)",
+    97: "Stanley Thompson, Albert Ghiorso & Glenn T. Seaborg (1949)",
+    98: "Stanley Thompson, Kenneth Street Jr., Albert Ghiorso & Glenn T. Seaborg (1950)",
+    99: "Albert Ghiorso et al. (1952)",
+    100: "Albert Ghiorso et al. (1952)",
+    101: "Albert Ghiorso et al. (1955)",
+    102: "JINR Dubna & Lawrence Berkeley Lab (1958)",
+    103: "Albert Ghiorso et al. (1961)",
+    104: "JINR Dubna (1964) & LBNL (1969)",
+    105: "JINR Dubna (1968) & LBNL (1970)",
+    106: "Albert Ghiorso et al. (1974)",
+    107: "GSI Helmholtz Centre (1981)",
+    108: "GSI Helmholtz Centre (1984)",
+    109: "GSI Helmholtz Centre (1982)",
+    110: "GSI Helmholtz Centre (1994)",
+    111: "GSI Helmholtz Centre (1994)",
+    112: "GSI Helmholtz Centre (1996)",
+    113: "RIKEN (2004)",
+    114: "JINR Dubna & LLNL (1998)",
+    115: "JINR Dubna & LLNL (2003)",
+    116: "JINR Dubna & LLNL (2000)",
+    117: "JINR Dubna & LLNL (2010)",
+    118: "JINR Dubna & LLNL (2002)",
+  };
+
+  const CLIENT_RESTRICTED_FALLBACK = {
+    "Ti": {
+      "key": "Ti",
+      "z": 22,
+      "sym": "Ti",
+      "shortName": "Titanium",
+      "modelName": "Gemini Titanium",
+      "color": "#60a5fa",
+      "tagline": "🛡️ 仅面向网络安全防御者定向开放 · Cyber Defense",
+      "summary": "Only available for cyber defenders。Google 面向网络安全防御团队推出的前沿安全防御专用模型，暂未对个人 Antigravity 开放直接调用，可点击下方链接查看官方发布公告。",
+      "thinkingLevels": [],
+      "defaultLevel": "",
+      "thinkingNote": "🛡️ Gemini Titanium 仅面向网络安全防御者定向开放（Only available for cyber defenders），无法在个人 Antigravity 中开启新对话或切换模型。",
+      "subagentModelTemplate": "",
+      "subagentType": "self",
+      "conversationModelTemplate": "",
+      "conversationModel": "",
+      "fallbackAlias": "",
+      "contextWindow": "定向开放",
+      "speed": "安全专用",
+      "costTier": "定向申请",
+      "priceHint": "Only available for cyber defenders",
+      "planHint": "仅面向网络安全防御者定向开放（禁止在个人端直接建对话）",
+      "bestFor": [
+        "前沿网络安全防御（定向开放）",
+        "个人深度推理请改用 6 C (Carbon)",
+        "代码工程请改用 10 Ne (Neon)"
+      ],
+      "tags": [
+        "restricted"
+      ],
+      "isDeprecated": false,
+      "isRestricted": true,
+      "statusBadge": "定向开放",
+      "restrictedNote": "Gemini Titanium 仅面向网络安全防御者定向开放（Only available for cyber defenders），暂无法在个人 Antigravity 中直接开启新对话、切换模型或派发子代理。",
+      "announcementUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      "replacementElements": [
+        "C",
+        "Ne"
+      ],
+      "isEasterEgg": false,
+      "isOrchestrator": false,
+      "chemIntro": "过渡金属，比强度极高、耐高温且抗腐蚀、生物相容性好，广泛用于航空发动机、航天器及人工植入体。",
+      "discovery": "William Gregor (1791)",
+      "enName": "Titanium"
+    }
+  };
   function applyClientCatalogPatches(catalog) {
     if (!catalog || !catalog.activeModels) return catalog;
     for (const [key, patch] of Object.entries(CLIENT_DEPRECATED_FALLBACK)) {
@@ -786,21 +986,32 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
         catalog.activeModels[key] = { ...catalog.activeModels[key], ...patch };
       }
     }
+    for (const [key, patch] of Object.entries(CLIENT_RESTRICTED_FALLBACK)) {
+      catalog.activeModels[key] = { ...(catalog.activeModels[key] || {}), ...patch };
+    }
+    if (catalog.activeModels.K) {
+      catalog.activeModels.K.easterEggQuote = 'Every banana is packed with potassium (K). Except one. — 每一根香蕉都富含钾（K），只有一根例外 🍌';
+    }
     if (Array.isArray(catalog.elements)) {
       for (const el of catalog.elements) {
-        if (el && !el.chem && CLIENT_CHEM_FALLBACK[el.z]) {
-          el.chem = CLIENT_CHEM_FALLBACK[el.z];
-        }
+        if (!el) continue;
+        if (!el.chem && CLIENT_CHEM_FALLBACK[el.z]) el.chem = CLIENT_CHEM_FALLBACK[el.z];
+        if (!el.discovery && CLIENT_DISCOVERY_FALLBACK[el.z]) el.discovery = CLIENT_DISCOVERY_FALLBACK[el.z];
       }
     }
     for (const m of Object.values(catalog.activeModels)) {
-      if (m && m.z != null && !m.chemIntro && CLIENT_CHEM_FALLBACK[m.z]) {
-        m.chemIntro = CLIENT_CHEM_FALLBACK[m.z];
+      if (!m || m.z == null) continue;
+      if (!m.chemIntro && CLIENT_CHEM_FALLBACK[m.z]) m.chemIntro = CLIENT_CHEM_FALLBACK[m.z];
+      if (!m.discovery && CLIENT_DISCOVERY_FALLBACK[m.z]) m.discovery = CLIENT_DISCOVERY_FALLBACK[m.z];
+      if (!m.enName && Array.isArray(catalog.elements)) {
+        const elMeta = catalog.elements.find((e) => e.z === m.z);
+        if (elMeta?.en) m.enName = elMeta.en;
       }
     }
     if (catalog.stats) {
       const vals = Object.values(catalog.activeModels);
-      catalog.stats.litElements = vals.filter((m) => !m.isDeprecated).length;
+      catalog.stats.litElements = vals.filter((m) => !m.isDeprecated && !m.isRestricted).length;
+      catalog.stats.restrictedElements = vals.filter((m) => m.isRestricted).length;
       catalog.stats.deprecatedElements = vals.filter((m) => m.isDeprecated).length;
     }
     return catalog;
@@ -953,6 +1164,12 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
               // 已下架暗哑低频停服提示音
               playTone(ctx, { type: 'triangle', freq: 220, endFreq: 155, dur: 0.22, gain: 0.085, filterFreq: 500 });
               playTone(ctx, { type: 'triangle', freq: 164.8, endFreq: 130.8, start: 0.07, dur: 0.15, gain: 0.055, filterFreq: 500 });
+              break;
+            case 'Ti':
+              // 金属护盾清亮共鸣音（Gemini Titanium）
+              playTone(ctx, { type: 'triangle', freq: 440, dur: 0.24, gain: 0.085, filterFreq: 1800 });
+              playTone(ctx, { type: 'sine', freq: 659.25, start: 0.025, dur: 0.24, gain: 0.07 });
+              playTone(ctx, { type: 'sine', freq: 1760, start: 0.04, dur: 0.14, gain: 0.032 });
               break;
             case 'K':
               // 俏皮香蕉彩蛋弹跳滑音
@@ -1157,19 +1374,21 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     strip.replaceChildren();
     const favs = new Set(state.prefs.favorites || []);
     const map = getSelectableMap();
-    const order = ['H', 'He', 'C', 'Ne', 'Ar', 'K', 'Or-Ne', 'Or-C'].filter((k) => map[k]);
+    const order = ['H', 'He', 'C', 'Ne', 'Ar', 'Ti', 'K', 'Or-Ne', 'Or-C'].filter((k) => map[k]);
     for (const k of order) {
       const info = map[k];
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `qchip${info.isDeprecated ? ' deprecated' : ''}${(!state.lockedPreview && state.selectedKey === k) ? ' active' : ''}${matchesFilter(info) ? '' : ' dim'}`;
+      btn.className = `qchip${info.isDeprecated ? ' deprecated' : ''}${info.isRestricted ? ' restricted' : ''}${(!state.lockedPreview && state.selectedKey === k) ? ' active' : ''}${matchesFilter(info) ? '' : ' dim'}`;
       btn.style.setProperty('--c', info.color);
-      btn.title = `${info.isDeprecated ? '【已下架】' : ''}${info.modelName} — ${info.tagline}`;
+      btn.title = `${info.isDeprecated ? '【已下架】' : (info.isRestricted ? '【定向开放】' : '')}${info.modelName} — ${info.tagline}`;
       if (info.z != null) { const z = document.createElement('span'); z.className = 'qz'; z.textContent = String(info.z); btn.appendChild(z); }
       const sym = document.createElement('span'); sym.className = 'qsym'; sym.textContent = info.sym; btn.appendChild(sym);
       const name = document.createElement('span'); name.textContent = info.isEasterEgg ? '🍌' : info.shortName; btn.appendChild(name);
       if (info.isDeprecated) {
         const dp = document.createElement('span'); dp.className = 'dep-pill'; dp.textContent = info.statusBadge || '已下架'; btn.appendChild(dp);
+      } else if (info.isRestricted) {
+        const rp = document.createElement('span'); rp.className = 'res-pill'; rp.textContent = '↗'; btn.appendChild(rp);
       } else if (favs.has(k)) {
         const star = document.createElement('span'); star.className = 'qstar'; star.textContent = '★'; btn.appendChild(star);
       }
@@ -1270,10 +1489,13 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       if (current.isDeprecated) {
         const dp = document.createElement('span'); dp.className = 'dep-pill'; dp.textContent = current.statusBadge || '已下架';
         head.appendChild(dp);
+      } else if (current.isRestricted) {
+        const rp = document.createElement('span'); rp.className = 'res-pill'; rp.textContent = current.statusBadge || '定向开放';
+        head.appendChild(rp);
       }
       const tag = document.createElement('div'); tag.className = 'spot-tag'; tag.textContent = current.tagline;
       const meta = document.createElement('div'); meta.className = 'spot-meta';
-      const lvText = current.isDeprecated ? '已停服归档' : (current.thinkingLevels?.length ? `思考:${state.thinkingLevel}` : '固定/自动模式');
+      const lvText = current.isDeprecated ? '已停服归档' : (current.isRestricted ? '定向开放' : (current.thinkingLevels?.length ? `思考:${state.thinkingLevel}` : '固定/自动模式'));
       meta.textContent = `上下文:${current.contextWindow} · 速度:${current.speed} · ${lvText}`;
       spot.append(head, tag, meta);
       if (current.z != null) {
@@ -1324,10 +1546,11 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       if (model) {
         cls += ' lit';
         if (model.isDeprecated) cls += ' deprecated';
+        if (model.isRestricted) cls += ' restricted';
         btn.style.setProperty('--c', model.color);
         if (!state.lockedPreview && state.selectedKey === model.key) cls += ' selected';
         if (!matchesFilter(model)) cls += ' dim';
-        btn.title = `${model.isDeprecated ? '【已下架】' : ''}${el.z} ${el.zh} · ${model.modelName}\n${model.tagline}`;
+        btn.title = `${model.isDeprecated ? '【已下架】' : (model.isRestricted ? '【定向开放】' : '')}${el.z} ${el.zh} · ${model.modelName}\n${model.tagline}`;
         btn.onclick = () => selectElement(model.key);
       } else {
         cls += ' locked';
@@ -1343,15 +1566,17 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       btn.append(z, sym, sub);
       if (model) {
         if (model.isDeprecated) { const d = document.createElement('span'); d.className = 'dep-dot'; d.textContent = '下架'; btn.appendChild(d); }
+        else if (model.isRestricted) { const r = document.createElement('span'); r.className = 'res-dot'; r.textContent = '↗'; btn.appendChild(r); }
         else if (model.isEasterEgg) { const e = document.createElement('span'); e.className = 'egg-dot'; e.textContent = '🍌'; btn.appendChild(e); }
         else if (favs.has(model.key)) { const f = document.createElement('span'); f.className = 'fav-dot'; f.textContent = '★'; btn.appendChild(f); }
       }
       ptable.appendChild(btn);
     }
-    const st = state.catalog.stats || { totalElements: 118, litElements: 5, deprecatedElements: 1, orchestrators: 2 };
+    const st = state.catalog.stats || { totalElements: 118, litElements: 5, restrictedElements: 1, deprecatedElements: 1, orchestrators: 2 };
     const activeCount = st.litElements != null ? st.litElements : 5;
+    const resCount = st.restrictedElements != null ? st.restrictedElements : Object.values(active).filter((m) => m.isRestricted).length;
     const depCount = st.deprecatedElements || Object.values(active).filter((m) => m.isDeprecated).length;
-    byId('tableStats').textContent = `已载入 ${st.totalElements} 号完整元素 · 点亮 ${activeCount} 个现役模型${depCount ? ` + ${depCount} 个已下架归档` : ''} + ${st.orchestrators} 个双核编排槽`;
+    byId('tableStats').textContent = `已载入 ${st.totalElements} 号完整元素 · 点亮 ${activeCount} 个可用模型${resCount ? ` + ${resCount} 个定向开放` : ''}${depCount ? ` + ${depCount} 个已下架归档` : ''} + ${st.orchestrators} 个双核编排槽`;
     byId('toggleFBlockBtn').textContent = state.showFBlock ? '收起镧系/锕系' : '展开镧系/锕系';
     fitTableScale();
     scheduleFitTable();
@@ -1362,11 +1587,11 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     grid.replaceChildren();
     const map = getSelectableMap();
     const favs = new Set(state.prefs.favorites || []);
-    for (const key of ['Ne', 'C', 'H', 'He', 'Ar', 'K', 'Or-Ne', 'Or-C'].filter((k) => map[k])) {
+    for (const key of ['Ne', 'C', 'H', 'He', 'Ar', 'Ti', 'K', 'Or-Ne', 'Or-C'].filter((k) => map[k])) {
       const info = map[key];
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `ccard${info.isDeprecated ? ' deprecated' : ''}${(!state.lockedPreview && state.selectedKey === key) ? ' selected' : ''}${matchesFilter(info) ? '' : ' dim'}`;
+      btn.className = `ccard${info.isDeprecated ? ' deprecated' : ''}${info.isRestricted ? ' restricted' : ''}${(!state.lockedPreview && state.selectedKey === key) ? ' selected' : ''}${matchesFilter(info) ? '' : ' dim'}`;
       btn.style.setProperty('--c', info.color);
       btn.onclick = () => selectElement(key);
       const top = document.createElement('div'); top.className = 'ccard-top';
@@ -1375,6 +1600,9 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       if (info.isDeprecated) {
         z.className = 'dep-pill';
         z.textContent = info.statusBadge || '已下架';
+      } else if (info.isRestricted) {
+        z.className = 'res-pill';
+        z.textContent = `↗ ${info.statusBadge || '定向开放'}`;
       } else {
         z.textContent = `${info.z != null ? '#' + info.z : 'DUAL'}${favs.has(key) ? ' ★' : ''}`;
       }
@@ -1576,6 +1804,30 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     return chem;
   }
 
+  function getElementDiscovery(zOrSym) {
+    const list = state.catalog?.elements || [];
+    if (zOrSym == null || zOrSym === '') return '';
+    const match = typeof zOrSym === 'number'
+      ? list.find((e) => e.z === zOrSym)
+      : list.find((e) => e.sym === zOrSym || e.z === Number(zOrSym));
+    if (match?.discovery) return match.discovery;
+    const keyNum = match?.z ?? Number(zOrSym);
+    if (Number.isFinite(keyNum) && typeof CLIENT_DISCOVERY_FALLBACK !== 'undefined' && CLIENT_DISCOVERY_FALLBACK[keyNum]) {
+      return CLIENT_DISCOVERY_FALLBACK[keyNum];
+    }
+    return '';
+  }
+
+  function createDiscoveryBlock(enName, discoveryText) {
+    const p = document.createElement('p');
+    p.className = 'ih-discovery';
+    const icon = document.createTextNode('⚗️ ');
+    const st = document.createElement('strong');
+    st.textContent = enName;
+    p.append(icon, st, document.createTextNode(` · Discovered by ${discoveryText}`));
+    return p;
+  }
+
   function renderInspector() {
     const panel = byId('inspectorPanel');
     panel.replaceChildren();
@@ -1599,6 +1851,8 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       back.onclick = () => { state.lockedPreview = null; renderAll(); };
       panel.append(head, p);
       if (chemText) panel.appendChild(createChemBlock(el.z, el.zh, el.sym, chemText));
+      const discText = el.discovery || getElementDiscovery(el.z);
+      if (discText) panel.appendChild(createDiscoveryBlock(el.en || el.sym, discText));
       panel.appendChild(back);
       return;
     }
@@ -1622,6 +1876,9 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
     if (info.isDeprecated) {
       const dp = document.createElement('span'); dp.className = 'dep-pill'; dp.textContent = `⛔ ${info.statusBadge || '已下架'}`;
       titleWrap.appendChild(dp);
+    } else if (info.isRestricted) {
+      const rp = document.createElement('span'); rp.className = 'res-pill'; rp.textContent = `🛡️ ${info.statusBadge || '定向开放'}`;
+      titleWrap.appendChild(rp);
     }
     const favBtn = document.createElement('button'); favBtn.type = 'button'; favBtn.className = `fav-btn${isFav ? ' active' : ''}`;
     favBtn.textContent = isFav ? '★ 已收藏' : '☆ 收藏';
@@ -1650,10 +1907,14 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       if (chemText) {
         panel.appendChild(createChemBlock(info.z, elMeta?.zh || info.sym, info.sym, chemText));
       }
+      const discText = info.discovery || getElementDiscovery(info.z);
+      if (discText) {
+        panel.appendChild(createDiscoveryBlock(info.enName || elMeta?.en || info.shortName || info.sym, discText));
+      }
     }
     panel.appendChild(stats);
 
-    if (!info.isDeprecated && !info.isEasterEgg) {
+    if (!info.isDeprecated && !info.isRestricted && !info.isEasterEgg) {
       const eq = state.quota?.elements?.[info.key];
       if (eq && (eq.remainingPct != null || eq.status === 'exhausted')) {
         const pct = eq.remainingPct != null ? Math.max(0, Math.min(100, Number(eq.remainingPct))) : 0;
@@ -1695,6 +1956,35 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
         depBox.appendChild(actions);
       }
       panel.appendChild(depBox);
+    } else if (info.isRestricted) {
+      const resBox = document.createElement('div'); resBox.className = 'res-box';
+      const resTitle = document.createElement('strong'); resTitle.textContent = '🛡️ 定向开放说明';
+      const resText = document.createElement('div'); resText.textContent = info.restrictedNote || info.thinkingNote;
+      resBox.append(resTitle, resText);
+      if (info.announcementUrl) {
+        const a = document.createElement('a');
+        a.className = 'res-link';
+        a.href = info.announcementUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = '↗ Read announcement（查看官方公告）';
+        resBox.appendChild(a);
+      }
+      const reps = Array.isArray(info.replacementElements) ? info.replacementElements : [];
+      const map = getSelectableMap();
+      if (reps.length) {
+        const actions = document.createElement('div'); actions.className = 'dep-actions';
+        reps.forEach((repKey) => {
+          const repInfo = map[repKey];
+          if (!repInfo) return;
+          const jb = document.createElement('button'); jb.type = 'button'; jb.className = 'dep-jump-btn';
+          jb.textContent = `改用 ${repInfo.z != null ? repInfo.z + ' ' : ''}${repInfo.sym} (${repInfo.shortName})`;
+          jb.onclick = () => selectElement(repKey);
+          actions.appendChild(jb);
+        });
+        resBox.appendChild(actions);
+      }
+      panel.appendChild(resBox);
     } else if (info.isEasterEgg) {
       const egg = document.createElement('div'); egg.className = 'egg-box';
       const top = document.createElement('div'); top.className = 'egg-top';
@@ -1992,6 +2282,22 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
       return;
     }
 
+    if (info.isRestricted) {
+      hsRow.hidden = true;
+      switchBtn.disabled = true;
+      newBtn.disabled = true;
+      dispBtn.disabled = true;
+      dispBtn.hidden = false;
+      byId('switchSendLabel').textContent = '🛡️ 仅定向开放，暂无法直接调用';
+      byId('switchSendSub').textContent = 'Cyber defenders only';
+      byId('newConvLabel').textContent = '🛡️ 定向开放模型无法开启新对话';
+      byId('newConvSub').textContent = '请查看官方公告';
+      byId('dispatchLabel').textContent = '🛡️ 定向开放模型无法派发子代理';
+      byId('dispatchSub').textContent = '请改用 C / Ne';
+      hint.textContent = info.restrictedNote || `${info.modelName} 仅面向网络安全防御者定向开放。`;
+      return;
+    }
+
     if (info.isEasterEgg) {
       switchBtn.disabled = state.busy || !hasConv || !state.caps.agentapi;
       newBtn.disabled = true;
@@ -2253,7 +2559,7 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
 
   byId('switchSendBtn').onclick = async () => {
     const info = getCurrentModel();
-    if (!info || info.isDeprecated || !state.activeConversationId) return;
+    if (!info || info.isDeprecated || info.isRestricted || !state.activeConversationId) return;
     state.busy = true;
     renderActionDeck();
     try {
@@ -2289,7 +2595,7 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
 
   byId('newConvBtn').onclick = async () => {
     const info = getCurrentModel();
-    if (!info || info.isDeprecated || info.isEasterEgg) return;
+    if (!info || info.isDeprecated || info.isRestricted || info.isEasterEgg) return;
     state.busy = true;
     renderActionDeck();
     try {
@@ -2323,7 +2629,7 @@ body.overclock .brand-badge { animation: spinSlow 4s linear infinite; }
 
   byId('dispatchBtn').onclick = async () => {
     const info = getCurrentModel();
-    if (!info || info.isDeprecated || !state.activeConversationId) return;
+    if (!info || info.isDeprecated || info.isRestricted || !state.activeConversationId) return;
     state.busy = true;
     renderActionDeck();
     try {

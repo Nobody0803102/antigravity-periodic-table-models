@@ -289,6 +289,42 @@ ACTIVE_MODELS: dict[str, dict[str, Any]] = {
         "statusBadge": "已下架",
         "deprecatedNote": "Gemini 4 Argon（gemini-4-argon）已于 2026-12-15 正式下架（个人 Free / Plus / Pro / Ultra 套餐与新项目均不可用，旧版 API 流量已自动迁移至 Carbon）。已禁止使用该模型开启新对话或切换模型，请改用 6 C (Gemini 4 Carbon) 或 10 Ne (Gemini 4 Neon)。",
         "replacementElements": ["C", "Ne"],
+        "isRestricted": False,
+        "restrictedNote": "",
+        "announcementUrl": "",
+        "isEasterEgg": False,
+        "isOrchestrator": False,
+    },
+    "Ti": {
+        "key": "Ti",
+        "z": 22,
+        "sym": "Ti",
+        "shortName": "Titanium",
+        "modelName": "Gemini Titanium",
+        "color": "#60a5fa",
+        "tagline": "🛡️ 仅面向网络安全防御者定向开放 · Cyber Defense",
+        "summary": "Only available for cyber defenders。Google 面向网络安全防御团队推出的前沿安全防御专用模型，暂未对个人 Antigravity 开放直接调用，可点击下方链接查看官方发布公告。",
+        "thinkingLevels": [],
+        "defaultLevel": "",
+        "thinkingNote": "🛡️ Gemini Titanium 仅面向网络安全防御者定向开放（Only available for cyber defenders），无法在个人 Antigravity 中开启新对话或切换模型。",
+        "subagentModelTemplate": "",
+        "subagentType": "self",
+        "conversationModelTemplate": "",
+        "conversationModel": "",
+        "fallbackAlias": "",
+        "contextWindow": "定向开放",
+        "speed": "安全专用",
+        "costTier": "定向申请",
+        "priceHint": "Only available for cyber defenders",
+        "planHint": "仅面向网络安全防御者定向开放（禁止在个人端直接建对话）",
+        "bestFor": ["前沿网络安全防御（定向开放）", "个人深度推理请改用 6 C (Carbon)", "代码工程请改用 10 Ne (Neon)"],
+        "tags": ["restricted"],
+        "isDeprecated": False,
+        "isRestricted": True,
+        "statusBadge": "定向开放",
+        "restrictedNote": "Gemini Titanium 仅面向网络安全防御者定向开放（Only available for cyber defenders），暂无法在个人 Antigravity 中直接开启新对话、切换模型或派发子代理。",
+        "announcementUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+        "replacementElements": ["C", "Ne"],
         "isEasterEgg": False,
         "isOrchestrator": False,
     },
@@ -317,7 +353,7 @@ ACTIVE_MODELS: dict[str, dict[str, Any]] = {
         "bestFor": ["1:1 插件图标与 Logo 设计", "16:9 高清海报与壁纸", "局部改图与风格迁移"],
         "tags": ["image", "easter-egg"],
         "stylePresets": ["1:1 图标", "16:9 壁纸", "扁平插画", "赛博霓虹", "治愈手绘", "写实产品图"],
-        "easterEggQuote": "香蕉富含钾（K），而 Nano Banana 专治一切生图与修图需求 🍌",
+        "easterEggQuote": "Every banana is packed with potassium (K). Except one. — 每一根香蕉都富含钾（K），只有一根例外 🍌",
         "isDeprecated": False,
         "statusBadge": "",
         "deprecatedNote": "",
@@ -423,6 +459,7 @@ def normalize_element_key(raw: str | None) -> str:
         "10": "Ne", "ne": "Ne", "neon": "Ne", "氖": "Ne", "gemini-4-neon": "Ne",
         "18": "Ar", "ar": "Ar", "argon": "Ar", "氩": "Ar", "gemini-argon": "Ar",
         "19": "K", "k": "K", "potassium": "K", "钾": "K", "banana": "K", "nano banana": "K", "nano-banana": "K", "image": "K",
+        "22": "Ti", "ti": "Ti", "titanium": "Ti", "钛": "Ti", "gemini-titanium": "Ti",
         "or-ne": "Or-Ne", "or·ne": "Or-Ne", "orchestrator-neon": "Or-Ne", "orchestrator (neon)": "Or-Ne",
         "or-c": "Or-C", "or·c": "Or-C", "orchestrator-carbon": "Or-C", "orchestrator (carbon)": "Or-C",
     }
@@ -455,8 +492,11 @@ def resolve_subagent_model(element_key: str, thinking_level: str | None = None) 
         "conversationModel": conv_model,
         "fallbackAlias": info["fallbackAlias"],
         "isDeprecated": bool(info.get("isDeprecated")),
+        "isRestricted": bool(info.get("isRestricted")),
         "statusBadge": str(info.get("statusBadge") or ""),
         "deprecatedNote": str(info.get("deprecatedNote") or ""),
+        "restrictedNote": str(info.get("restrictedNote") or ""),
+        "announcementUrl": str(info.get("announcementUrl") or ""),
         "replacementElements": list(info.get("replacementElements") or []),
         "isEasterEgg": bool(info.get("isEasterEgg")),
     }
@@ -514,12 +554,19 @@ def recommend_models(task: str, priority: str = "balanced") -> dict[str, Any]:
         bump("Or-Ne", 6, "复杂任务推荐双核编排")
 
     ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
-    # 过滤已下架模型与 0 分，并保底返回 3 个现役模型
-    top_keys = [k for k, sc in ranked if sc > 0 and not ALL_SELECTABLE[k].get("isDeprecated")][:3]
+    # 过滤已下架/定向受限模型与 0 分，并保底返回 3 个现役模型
+    top_keys = [
+        k for k, sc in ranked
+        if sc > 0 and not ALL_SELECTABLE[k].get("isDeprecated") and not ALL_SELECTABLE[k].get("isRestricted")
+    ][:3]
     for fallback_k in ("Ne", "H", "C"):
         if len(top_keys) >= 3:
             break
-        if fallback_k not in top_keys and not ALL_SELECTABLE[fallback_k].get("isDeprecated"):
+        if (
+            fallback_k not in top_keys
+            and not ALL_SELECTABLE[fallback_k].get("isDeprecated")
+            and not ALL_SELECTABLE[fallback_k].get("isRestricted")
+        ):
             top_keys.append(fallback_k)
 
     recommendations = []
@@ -673,8 +720,132 @@ ELEMENT_CHEM_INTROS: dict[int, str] = {
     118: "人工合成的超重放射性元素，已知原子序数最大的元素，位于惰性气体末位且半衰期极短，目前仅用于核物理基础研究。",
 }
 
+ELEMENT_DISCOVERIES: dict[int, str] = {
+    1: "Henry Cavendish (1766)",
+    2: "Pierre Janssen & Norman Lockyer (1868)",
+    3: "Johan August Arfwedson (1817)",
+    4: "Louis Nicolas Vauquelin (1798)",
+    5: "Joseph Louis Gay-Lussac & Louis Jacques Thénard (1808)",
+    6: "Egyptians & Sumerians (c. 3750 BCE)",
+    7: "Daniel Rutherford (1772)",
+    8: "Carl Wilhelm Scheele & Joseph Priestley (1774)",
+    9: "Henri Moissan (1886)",
+    10: "William Ramsay & Morris Travers (1898)",
+    11: "Humphry Davy (1807)",
+    12: "Joseph Black (1755)",
+    13: "Hans Christian Ørsted (1825)",
+    14: "Jöns Jacob Berzelius (1824)",
+    15: "Hennig Brand (1669)",
+    16: "Ancient civilizations (c. 2000 BCE)",
+    17: "Carl Wilhelm Scheele (1774)",
+    18: "Lord Rayleigh & William Ramsay (1894)",
+    19: "Humphry Davy (1807)",
+    20: "Humphry Davy (1808)",
+    21: "Lars Fredrik Nilson (1879)",
+    22: "William Gregor (1791)",
+    23: "Andrés Manuel del Río (1801)",
+    24: "Louis Nicolas Vauquelin (1797)",
+    25: "Johan Gottlieb Gahn (1774)",
+    26: "Ancient civilizations (c. 5000 BCE)",
+    27: "Georg Brandt (1735)",
+    28: "Axel Fredrik Cronstedt (1751)",
+    29: "Ancient civilizations (c. 9000 BCE)",
+    30: "Andreas Sigismund Marggraf (1746)",
+    31: "Lecoq de Boisbaudran (1875)",
+    32: "Clemens Winkler (1886)",
+    33: "Albertus Magnus (c. 1250)",
+    34: "Jöns Jacob Berzelius (1817)",
+    35: "Antoine Jérôme Balard & Carl Löwig (1826)",
+    36: "William Ramsay & Morris Travers (1898)",
+    37: "Robert Bunsen & Gustav Kirchhoff (1861)",
+    38: "Adair Crawford & William Cruickshank (1790)",
+    39: "Johan Gadolin (1794)",
+    40: "Martin Heinrich Klaproth (1789)",
+    41: "Charles Hatchett (1801)",
+    42: "Carl Wilhelm Scheele (1778)",
+    43: "Carlo Perrier & Emilio Segrè (1937)",
+    44: "Karl Ernst Claus (1844)",
+    45: "William Hyde Wollaston (1803)",
+    46: "William Hyde Wollaston (1803)",
+    47: "Ancient civilizations (c. 5000 BCE)",
+    48: "Karl Samuel Leberecht Hermann & Friedrich Stromeyer (1817)",
+    49: "Ferdinand Reich & Hieronymous Theodor Richter (1863)",
+    50: "Ancient civilizations (c. 3500 BCE)",
+    51: "Ancient civilizations (c. 3000 BCE)",
+    52: "Franz-Joseph Müller von Reichenstein (1782)",
+    53: "Bernard Courtois (1811)",
+    54: "William Ramsay & Morris Travers (1898)",
+    55: "Robert Bunsen & Gustav Kirchhoff (1860)",
+    56: "Humphry Davy (1808)",
+    57: "Carl Gustaf Mosander (1839)",
+    58: "Jöns Jacob Berzelius & Wilhelm Hisinger (1803)",
+    59: "Carl Auer von Welsbach (1885)",
+    60: "Carl Auer von Welsbach (1885)",
+    61: "Jacob Marinsky, Lawrence Glendenin & Charles Coryell (1945)",
+    62: "Lecoq de Boisbaudran (1879)",
+    63: "Eugène-Anatole Demarçay (1901)",
+    64: "Jean Charles Galissard de Marignac (1880)",
+    65: "Carl Gustaf Mosander (1843)",
+    66: "Lecoq de Boisbaudran (1886)",
+    67: "Marc Delafontaine, Jacques-Louis Soret & Per Teodor Cleve (1878)",
+    68: "Carl Gustaf Mosander (1843)",
+    69: "Per Teodor Cleve (1879)",
+    70: "Jean Charles Galissard de Marignac (1878)",
+    71: "Georges Urbain & Carl Auer von Welsbach (1907)",
+    72: "Dirk Coster & George de Hevesy (1923)",
+    73: "Anders Gustaf Ekeberg (1802)",
+    74: "Juan & Fausto Elhuyar (1783)",
+    75: "Walter Noddack, Ida Tacke & Otto Berg (1925)",
+    76: "Smithson Tennant (1803)",
+    77: "Smithson Tennant (1803)",
+    78: "Antonio de Ulloa (1735)",
+    79: "Ancient civilizations (c. 6000 BCE)",
+    80: "Ancient civilizations (c. 1500 BCE)",
+    81: "William Crookes (1861)",
+    82: "Ancient civilizations (c. 7000 BCE)",
+    83: "Claude François Geoffroy (1753)",
+    84: "Marie & Pierre Curie (1898)",
+    85: "Dale R. Corson, Kenneth Ross MacKenzie & Emilio Segrè (1940)",
+    86: "Friedrich Ernst Dorn (1900)",
+    87: "Marguerite Perey (1939)",
+    88: "Marie & Pierre Curie (1898)",
+    89: "André-Louis Debierne (1899)",
+    90: "Jöns Jacob Berzelius (1829)",
+    91: "Kasimir Fajans & Oswald Göhring (1913)",
+    92: "Martin Heinrich Klaproth (1789)",
+    93: "Edwin McMillan & Philip Abelson (1940)",
+    94: "Glenn T. Seaborg et al. (1940)",
+    95: "Glenn T. Seaborg et al. (1944)",
+    96: "Glenn T. Seaborg, Ralph James & Albert Ghiorso (1944)",
+    97: "Stanley Thompson, Albert Ghiorso & Glenn T. Seaborg (1949)",
+    98: "Stanley Thompson, Kenneth Street Jr., Albert Ghiorso & Glenn T. Seaborg (1950)",
+    99: "Albert Ghiorso et al. (1952)",
+    100: "Albert Ghiorso et al. (1952)",
+    101: "Albert Ghiorso et al. (1955)",
+    102: "JINR Dubna & Lawrence Berkeley Lab (1958)",
+    103: "Albert Ghiorso et al. (1961)",
+    104: "JINR Dubna (1964) & LBNL (1969)",
+    105: "JINR Dubna (1968) & LBNL (1970)",
+    106: "Albert Ghiorso et al. (1974)",
+    107: "GSI Helmholtz Centre (1981)",
+    108: "GSI Helmholtz Centre (1984)",
+    109: "GSI Helmholtz Centre (1982)",
+    110: "GSI Helmholtz Centre (1994)",
+    111: "GSI Helmholtz Centre (1994)",
+    112: "GSI Helmholtz Centre (1996)",
+    113: "RIKEN (2004)",
+    114: "JINR Dubna & LLNL (1998)",
+    115: "JINR Dubna & LLNL (2003)",
+    116: "JINR Dubna & LLNL (2000)",
+    117: "JINR Dubna & LLNL (2010)",
+    118: "JINR Dubna & LLNL (2002)",
+}
+
 for _el in ELEMENTS_118:
     _el["chem"] = ELEMENT_CHEM_INTROS[_el["z"]]
+    _el["discovery"] = ELEMENT_DISCOVERIES[_el["z"]]
+
+_EL_EN_BY_Z = {el["z"]: el["en"] for el in ELEMENTS_118}
 
 
 def get_catalog_payload() -> dict[str, Any]:
@@ -685,6 +856,9 @@ def get_catalog_payload() -> dict[str, Any]:
         z = mc.get("z")
         if z is not None and z in ELEMENT_CHEM_INTROS:
             mc["chemIntro"] = ELEMENT_CHEM_INTROS[z]
+        if z is not None and z in ELEMENT_DISCOVERIES:
+            mc["discovery"] = ELEMENT_DISCOVERIES[z]
+            mc["enName"] = _EL_EN_BY_Z[z]
         active_out[k] = mc
 
     return {
@@ -694,7 +868,8 @@ def get_catalog_payload() -> dict[str, Any]:
         "taskFilters": TASK_FILTERS,
         "stats": {
             "totalElements": len(ELEMENTS_118),
-            "litElements": sum(1 for m in ACTIVE_MODELS.values() if not m.get("isDeprecated")),
+            "litElements": sum(1 for m in ACTIVE_MODELS.values() if not m.get("isDeprecated") and not m.get("isRestricted")),
+            "restrictedElements": sum(1 for m in ACTIVE_MODELS.values() if m.get("isRestricted")),
             "deprecatedElements": sum(1 for m in ACTIVE_MODELS.values() if m.get("isDeprecated")),
             "orchestrators": len(ORCHESTRATORS),
         },
